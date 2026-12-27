@@ -475,3 +475,38 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
 @media(max-width:1020px){#railShelf span{display:none}#railShelf{justify-content:center}}
 @media(max-width:760px){#railShelf{left:10px;right:10px;bottom:25px;padding:8px}#railShelf button{flex:1;min-height:40px;padding:7px 4px;line-height:1.18}#railShelf button.primary{flex:1.45}#panel .rail-row{min-height:43px}.historical .map-status{max-width:calc(100% - 155px)}}
 @media(max-width:360px){#panel .profile-access.browse .link{font-size:13px}.browse svg{display:none}#railShelf button{font-size:13px}}
+
+.railmode .map-status strong,.annualnums b,.annualrail strong {font-variant-numeric:tabular-nums}
+.annualrail{background:#edf5f2;padding:10px 12px;border-radius:9px;margin:9px 0 11px;color:#153e37}
+.annualrail strong{font-size:14px}
+.annualrail .row{margin:0}
+.annualrail .link{font-size:13px;min-height:22px}
+.annualnums{display:grid;grid-template-columns:1fr 1.28fr 1fr;gap:4px;margin-top:8px}
+.annualnums span{font-size:12px;color:#46605b;text-align:center;line-height:1.35}
+.annualnums span+span{border-left:1px solid #ccdcd5}
+.annualnums b{display:block;color:#144e43;font-size:21px;line-height:1.12;font-weight:600}
+.railhelp{display:flex;align-items:center;gap:14px}
+.railhelp span{font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.railhelp i{width:24px;border-top:3px solid #4d7069}
+.railhelp .dashed{border-top-style:dashed}
+.railmode .scroll .hint{font-size:13px;line-height:1.35;margin:5px 0}
+.railmode .scroll .section{margin-top:11px;padding-top:10px}
+.railmode .scroll .keys{gap:1px 5px}
+.railmode .scroll .key{min-height:32px}
+.railmode .map-status{pointer-events:none}
+.railnote .railwhere{padding:10px 12px;margin:8px 0 4px;background:#eef5f2;border-radius:8px;font-size:14px}
+.railnote .railwhere p,.railnote p{margin:4px 0;line-height:1.42}
+.railnote small{color:#4b665e;font-size:13px}
+.railnote small a{color:#186753}
+.railnote h3{line-height:1.35}
+.railmode .railnow:not(.muted-mark)>:first-child{outline:2px solid #fff;outline-offset:0;box-shadow:0 0 0 3px #30635866}
+.endplace{font:600 13px/18px Atlas,sans-serif;color:#193e37;text-align:center;white-space:nowrap;text-shadow:-1px 0 #fff,0 1px #fff,1px 0 #fff,0 -1px #fff,0 0 6px white}
+#panel button.playlink{margin:8px 0 0;justify-content:space-between;padding:8px 10px;width:100%;border-radius:8px;background:#edf5f2;font-size:14px}
+#panel button.playlink:hover{background:#e2efe9}
+@media(min-width:761px) and (max-height:785px){.railmode .scroll .section{margin-top:8px;padding-top:8px}.railmode .scroll .key{min-height:28px}.annualrail{padding:7px 10px}.annualnums{margin-top:4px}}
+@media(max-width:760px){.railmode #pocket:not(:empty){gap:2px 6px}.railmode #pocket button{font-size:12px}.railmode .map-status strong{font-size:13px}.railmode .map-status span{font-size:12px}}
+.railmode .site-point>.inner{border-radius:50%}
+.railmode .scroll .projectRow small{display:block;color:#546a65;white-space:normal;line-height:1.42;margin-top:3px}
+.railmode .scroll .projectRow{padding-block:10px}
+.railmode .annualrail .link:disabled{opacity:1;color:#586b67}
+@media(min-width:761px){.railmode .scroll .projectRow small{font-size:13px}}

@@ -245,6 +245,11 @@ function drawPins(visible,taken,size,near,wide,last,changedSelection,previous){
   el.classList.toggle('cluster',more);el.classList.toggle('spread-mark',spoke);
   el.classList.toggle('by-type',s.view==='type');el.classList.toggle('multi',multi);
   el.classList.toggle('chosen',picked);
+  const recent=railwayView()&&list.some(thisYear);
+  el.classList.toggle('railnow',recent&&!picked);
+  if(old&&recent&&motion()&&last.get(p.id)!==s.year&&!tucked&&!selected&&!spot.length){
+   inner.animate([{boxShadow:'0 0 0 0 rgba(12,89,80,.54)'},{boxShadow:'0 0 0 12px rgba(12,89,80,0)'}],{duration:1100,easing:'ease-out'})
+  }
   el.classList.toggle('muted-mark',selected?!picked:!!spot.length&&!b.active);
   el.classList.toggle('behind-fan',!!tucked);
   el.classList.remove('quiet-mark','highlight');
@@ -258,7 +263,7 @@ function drawPins(visible,taken,size,near,wide,last,changedSelection,previous){
    inner.getAnimations().forEach(x=>x.cancel());
    const offset=b.from.subtract(pt);
    inner.animate([{transform:'translate('+offset.x+'px,'+offset.y+'px) scale(.5)',opacity:0},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:270,delay:b.index*9,fill:'backwards',easing:'cubic-bezier(.18,.85,.25,1.08)'});
-  }else if(!old||picked&&changedSelection||(!more&&last.get(p.id)!==stage(p))){
+  }else if(!old||picked&&changedSelection||(!more&&!railwayView()&&last.get(p.id)!==stage(p))){
    const delay=firstOpen?Math.max(0,Math.min(140,pt.y/6)):0;
    inner.getAnimations().forEach(x=>x.cancel());
    inner.animate([{transform:'scale(.82)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:205,delay,fill:'backwards',easing:'ease-out'})
@@ -272,7 +277,8 @@ function drawPins(visible,taken,size,near,wide,last,changedSelection,previous){
 function centreOf(p){
  if(p.xy.length===1)return p.xy[0];
  if(midpointCache.has(p))return midpointCache.get(p);
- const pts=p.xy.map(ll).map(x=>L.latLng(x)),length=pts.slice(1).map((pt,i)=>pt.distanceTo(pts[i]));
+ const cuts=new Set();let total=0;for(const n of p.cuts||[])cuts.add(total+=n);
+ const pts=p.xy.map(ll).map(x=>L.latLng(x)),length=pts.slice(1).map((pt,i)=>cuts.has(i+1)?0:pt.distanceTo(pts[i]));
  let dist=length.reduce((n,x)=>n+x,0)/2,pt=p.xy[0];
  for(let i=0;i<length.length;i++){
   if(dist<=length[i]){const r=dist/(length[i]||1);pt=p.xy[i].map((x,j)=>x+(p.xy[i+1][j]-x)*r);break}
@@ -299,15 +305,15 @@ function interact(layer,p,opts){
 function focusRoute(c){
  const o={color:'#277d70',opacity:.68,weight:4,interactive:false};
  let temp;
- return {mouseover(){if(selected||s.route)return;temp=L.polyline([...c.roads,...c.rail].map(l=>l.map(ll)),o).addTo(under)},
+ return {mouseover(){if(selected||s.route)return;temp=L.polyline((railwayView()?c.rail:[...c.roads,...c.rail]).map(l=>l.map(ll)),o).addTo(under)},
   mouseout(){if(temp){under.removeLayer(temp);temp=null}},
   click(e){if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);selectLine(c.i)}};
 }
 let inkLayer;
 const colours={Railway:'#1967b3',Highway:'#425365',Seaport:'#007a69','Border post':'#8142a0','Dry port':'#b63756',Bridge:'#b75423',Logistics:'#617821',Completed:'#207d68',Construction:'#bf740b',Financed:'#8054a5',Unconfirmed:'#818b88',Multilateral:'#477987',EU:'#4c64a6',China:'#bd5146',Europe:'#4663a5',Africa:'#258363',Japan:'#96568a',Americas:'#b26a12',Gulf:'#967345','Other Asia':'#587c28'};
-const types=keys, stages=['Financed','Construction','Completed'], stageName={Financed:'Formally financed',Construction:'Construction reached',Completed:'Completed'}, views={type:'Infrastructure type',fund:'Financiers',build:'Contractors',stage:'Investment stage'}, grouping=['Institution or company','Individual country','Geopolitical grouping'];
+const types=keys, stages=['Financed','Construction','Completed'], stageName={Financed:'Formally financed',Construction:'Construction reached',Completed:'Completed'}, views={type:'Infrastructure type',rail:'Railway change',fund:'Financiers',build:'Contractors',stage:'Investment stage'}, grouping=['Institution or company','Individual country','Geopolitical grouping'];
 const pal=['#2f7493','#a95473','#577f2d','#996229','#7556a2','#287969','#b6483e','#3260a1','#9d7421','#9c4e9a','#3e8390','#76821c','#a15139','#646eba','#91395f','#608958','#456875','#267c4b','#b86624','#615683','#ab4f5c','#379895','#82601e','#496237','#4d4a90','#7d3f33'];
-const defaults={region:'Africa',route:0,section:'',view:'type',group:1,party:'',type:'',stage:'',work:'',base:true,archive:false,track:'',labels:true,year:2026,one:false,within:''};
+const defaults={region:'Africa',route:0,section:'',view:'type',group:1,party:'',type:'',stage:'',work:'',railTag:'',base:true,archive:false,track:'',labels:true,year:2026,one:false,within:''};
 let s={...defaults},geo,all,world,map,under,marks,labels,shown=[],selected='',page='Map',timer=0,frame=0,fnames=[],datasetQ='',notifyTimer;
 const mobile=()=>window.innerWidth<=760,rte=n=>geo.corridors[n-1],project=id=>all.find(p=>p.id===id);
 const corridors=()=>geo.corridors.filter(c=>(!s.route||s.route===c.i)&&(s.region==='Africa'||s.region===c.region));
@@ -331,23 +337,89 @@ function stageSummary(p){
  const kind={Financed:'financing',Construction:'construction',Completed:'completion'};
  return summary+'<br>Latest milestone · '+kind[latest[1]]+' in '+latest[0]
 }
+// Railway projects remain single investments, including those with two ends
+// or multiple historical line fragments. Never connect missing stretches.
+const railwayView=()=>s.view==='rail', workTypes=['New','Upgrade','Mixed','Unclassified'];
+const workNames={New:'New works',Upgrade:'Upgrades',Mixed:'Mixed',Unclassified:'Unresolved'};
+Object.assign(colours,{New:'#1668b1',Upgrade:'#107969',Mixed:'#9152a1',Unclassified:'#7c7970'});
+const railwayFilter=p=>!railwayView()||!!p.rail&&(!s.railTag||p.rail.tags.includes(s.railTag));
+const legendField=()=>role()?'party':railwayView()?'work':s.view;
+const railTags=()=>uniq(all.flatMap(p=>p.rail?.tags||[])).sort();
+const endsOf=p=>p.rail?.ends||[],boundsOf=p=>endsOf(p).length?[...p.xy,...endsOf(p).map(e=>e[1])]:p.xy;
+function fragments(p){
+ if(!p.cuts)return [p.xy];
+ let from=0;return p.cuts.map(n=>p.xy.slice(from,from+=n))
+}
+const wider=p=>['Wider route','Indicative line'].includes(p.rail?.form);
+const thisYear=p=>p.events.some(e=>e[0]===s.year);
+const railChange=k=>({Financed:'Financed',Construction:'Construction',Completed:'Completed'})[k];
+function annualRail(){
+ const rows=shown.flatMap(p=>p.events.filter(e=>e[0]===s.year).map(e=>[p,e]));
+ const counts=stages.map(k=>[k,rows.filter(([,e])=>e[1]===k).length]);
+ return `<section class="annualrail">
+ <div class="row"><strong>${s.year} milestones</strong><button class="link" data-act="annual" ${rows.length?'':'disabled'}>${rows.length?'View '+rows.length:'None recorded'}</button></div>
+ <div class="annualnums">${counts.map(([k,n])=>`<span><b>${n}</b>${railChange(k)}</span>`).join('')}</div></section>`
+}
+function railEvents(root){
+ const rows=shown.filter(thisYear);
+ panelKey='year';
+ root.innerHTML=`<div class="panel-heading"><button data-act="allRail" class="link">Back to filters</button>${mobileClose}</div>
+ <div class="scroll"><h2>${s.year} milestones</h2><p class="hint">${countOf(rows.length,'investment')} · ${esc(s.route?rte(s.route).name:s.region)}</p>
+ ${stages.slice().reverse().map(k=>{
+  const matching=rows.flatMap(p=>p.events.filter(e=>e[0]===s.year&&e[1]===k).map(e=>[p,e]));
+  return matching.length?`<div class="section"><h3>${railChange(k)}</h3>${matching.map(([p,e])=>`<button class="projectRow" data-id="${p.id}">${esc(p.name)}<small>${esc(p.country)} · ${esc(e[2])}</small></button>`).join('')}</div>`:''
+ }).join('')}</div>`
+}
+function railDetail(p){
+ const r=p.rail;if(!r)return '';
+ const src=r.refs.map(url=>p.sources.findIndex(s=>s[1]===url)+1).filter(Boolean).map(n=>link(['Source '+n,p.sources[n-1][1]]));
+ const placeLinks=(r.places||[]).map((u,i)=>link(['Location '+(i+1),u]));
+ const labels={Route:'Approximate route','Wider route':'Wider route','Indicative line':'Indicative line','Endpoint places':'Endpoint places','Named place':'Named place','Corridor reference':'Corridor reference'};
+ return `<section class="section railnote"><h3>${esc(r.tags.join(' · '))}</h3>
+ <p>${esc(r.scope)}</p><p>${esc(r.basis)}</p>
+ <div class="railwhere"><b>${labels[r.form]}</b><p>${esc(r.location)}</p>
+ ${r.ends?`<p>${r.ends.map(e=>esc(e[0])).join(' / ')}</p>`:''}</div>
+ <small>${src.join(' · ')}${r.links?' · '+link(['Rail archive',railSource]):''}${placeLinks.length?' · '+placeLinks.join(' · '):''}</small></section>`
+}
+function endpoints(p,taken){
+ if(!endsOf(p).length)return;
+ const colourAt=colour(vals(p)[0]);
+ for(const [name,xy] of p.rail.ends){
+  const pt=map.latLngToContainerPoint(ll(xy)),marker=map.latLngToContainerPoint(ll(p.xy[0]));
+  const beside=pt.distanceTo(marker)<23||shown.some(q=>map.latLngToContainerPoint(ll(centreOf(q))).distanceTo(pt)<18);
+  const r=beside?18:6,style={renderer:inkLayer,radius:r,fill:false,interactive:false};
+  L.circleMarker(ll(xy),{...style,color:'white',weight:5}).addTo(marks);
+  L.circleMarker(ll(xy),{...style,color:colourAt,weight:2.5}).addTo(marks);
+  taken.push({pt,diam:2*r+5});
+  if(s.labels&&map.getZoom()>5){
+   L.marker(ll(xy),{interactive:false,keyboard:false,zIndexOffset:-900,icon:L.divIcon({className:'endplace',iconSize:[110,18],iconAnchor:[55,r+22],html:esc(name)})}).addTo(labels);
+   taken.push({pt:pt.subtract(L.point(0,r+13)),diam:54});
+  }
+ }
+}
+function railHelp(){
+ return '<div class="railhelp"><span><i></i>Route</span><span><i class="dashed"></i>Wider or indicative</span></div>'+
+ '<p class="hint">Lines are approximate. Markers count projects. Select one to check its location and evidence.</p>'
+}
+
+
 const reviewModes=['recent','discovery','delivery','proc'];
 const reviewView=()=>reviewModes.includes(s.view);
 const role=()=>s.view==='fund'||s.view==='build'||reviewView();
 
 Object.assign(colours,{'Outside review':'#a2afaa','Added later':'#a2afaa','No return':'#a2afaa','Matched again':'#137863','New in Round 10':'#b46230','New in Round 11':'#126e5d','Corroborated':'#17725e','Stage revised':'#5159a4','Needs review':'#bc493e','Partial support':'#bd761e','Same source':'#907fa2','No new evidence':'#879997','Unresolved':'#7b8985'});
 Object.assign(views,{recent:'Round 11 review',discovery:'Round 10 coverage',delivery:'Delivery check',proc:'Procurement check'});
-function vals(p,v=s.view,group=s.group){return reviewModes.includes(v)?[p[v]||'Outside review']:v==='type'?[p.type]:v==='stage'?[stage(p)]:p[v].length?uniq(p[v].map(f=>f[group])):['Unconfirmed']}
+function vals(p,v=s.view,group=s.group){return v==='rail'?[p.work]:reviewModes.includes(v)?[p[v]||'Outside review']:v==='type'?[p.type]:v==='stage'?[stage(p)]:p[v].length?uniq(p[v].map(f=>f[group])):['Unconfirmed']}
 function colour(k){const idx=fnames.indexOf(k);return colours[k]||(idx<pal.length?pal[Math.max(0,idx)]:'hsl('+Math.round(idx*137.51%360)+', '+(38+idx%5*6)+'%, '+(32+idx%3*7)+'%)')}
 function dots(p){const a=vals(p).map(colour);return a.length===1?a[0]:'conic-gradient('+a.map((c,i)=>c+' '+i*100/a.length+'% '+(i+1)*100/a.length+'%').join(',')+')'}
-const label=k=>stageName[k]||k,tag=k=>'<i class="dot" style="--c:'+colour(k)+'"></i>',symbol=k=>'<i class="swatch" aria-hidden="true" style="--inkpoint:'+colour(k)+'">'+pictogram(k)+'</i>';
+const label=k=>stageName[k]||(railwayView()&&workNames[k])||k,tag=k=>'<i class="dot" style="--c:'+colour(k)+'"></i>',symbol=k=>'<i class="swatch" aria-hidden="true" style="--inkpoint:'+colour(k)+'">'+pictogram(k)+'</i>';
 const amount=a=>typeof a==='string'?a:a[0]+' '+a[1].toLocaleString('en-GB',{minimumFractionDigits:Number.isInteger(a[1])?0:2,maximumFractionDigits:2});
 const link=a=>'<a href="'+esc(a[1])+'" target="_blank" rel="noopener noreferrer">'+esc(a[0])+'</a>';
 const inScope=p=>!s.within||(','+s.within+',').includes(','+p.id+',');
 const match=(p,ignore='')=>{
- if(!inScope(p)||(s.section&&!p.secs.includes(s.section)))return false;
+ if(!railwayFilter(p)||!inScope(p)||(s.section&&!p.secs.includes(s.section)))return false;
  const e=eventFor(p);if(!e||(s.one&&e[0]!==s.year))return false;
- return (!s.route||p.c.includes(s.route))&&(s.region==='Africa'||p.c.some(n=>rte(n).region===s.region))&&(!s.type||ignore==='type'||s.type===p.type)&&(!s.stage||ignore==='stage'||stage(p)===s.stage)&&(!s.work||s.work===p.work)&&(!role()||!s.party||ignore==='party'||vals(p).includes(s.party))
+ return (!s.route||p.c.includes(s.route))&&(s.region==='Africa'||p.c.some(n=>rte(n).region===s.region))&&(!s.type||ignore==='type'||s.type===p.type)&&(!s.stage||ignore==='stage'||stage(p)===s.stage)&&(!s.work||ignore==='work'||s.work===p.work)&&(!role()||!s.party||ignore==='party'||vals(p).includes(s.party))
 };
 function rank(list,v,group=s.group){let a=new Map();for(let p of list)for(let k of vals(p,v,group))a.set(k,(a.get(k)||0)+1);return [...a].sort((a,b)=>a[0]==='Unconfirmed'?1:b[0]==='Unconfirmed'?-1:b[1]-a[1]||a[0].localeCompare(b[0]))}
 function notify(text){$('toast').hidden=false;$('toast').textContent=text;clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>$('toast').hidden=true,2500)}
@@ -372,6 +444,9 @@ function restore(){
  if(!Number.isInteger(s.year)||s.year<2016||s.year>2026||!Object.hasOwn(views,s.view)||![0,1,2].includes(s.group)||!(s.route===0||Number.isInteger(s.route)&&rte(s.route))||!corridors().length)s={...defaults};
  if(!sectionFor(rte(s.route),s.section))s.section='';
  if(!s.archive||!selectedTrack())s.track='';
+ if(railwayView())s.type='';
+ if(!railwayView()||!railTags().includes(s.railTag))s.railTag='';
+ if(s.work&&!workTypes.includes(s.work))s.work='';
  if(s.within){const ids=new Set(s.within.split(','));s.within=all.filter(p=>ids.has(p.id)).map(p=>p.id).join(',')}
  if(!s.archive&&params.has('id'))selected=all.find(p=>p.id===params.get('id')||p.legacy===params.get('id'))?.id||'';
  const loc=params.get('map')?.split(',').map(Number);if(loc?.length===3&&loc.every(Number.isFinite)&&Math.abs(loc[0])<80&&Math.abs(loc[1])<180&&loc[2]>=1&&loc[2]<=12)return loc
@@ -389,7 +464,7 @@ function fitArea(){
   if(pts.length)return fit(pts,s.track?10:8)
  }
  if(s.section){
-  const pts=profileRecords(rte(s.route),s.section).flatMap(p=>p.xy);
+  const pts=profileRecords(rte(s.route),s.section).flatMap(boundsOf);
   if(pts.length)return fit(pts,8)
  }
  if(s.region==='Africa'&&!s.route)return fit([[mobile()?-23:-18,-35],[52,38]],6);
@@ -400,11 +475,11 @@ function fitArea(){
 function fitInitial(pos){
  if(pos)map.setView(pos.slice(0,2),pos[2]);
  else if(s.archive)fitArea();
- else if(selected)fit(project(selected).xy);
+ else if(selected)fit(boundsOf(project(selected)));
  else if(s.one&&s.route&&shown.length)fitResults();
  else fitArea()
 }
-function fitResults(){if(s.archive)return fitArea();if(shown.length)fit(shown.flatMap(p=>p.xy),9);else fitArea()}
+function fitResults(){if(s.archive)return fitArea();if(shown.length)fit(shown.flatMap(boundsOf),9);else fitArea()}
 function initMap(){
  map=L.map('map',{minZoom:1.55,maxZoom:11,zoomSnap:.05,zoomDelta:.75,preferCanvas:true,attributionControl:false,zoomAnimation:motion(),fadeAnimation:motion(),markerZoomAnimation:motion(),scrollWheelZoom:true});
  map.setView([2,16],3);map.createPane('investments');map.getPane('investments').style.zIndex=410; inkLayer=L.svg({pane:'investments',padding:.6}).addTo(map);
@@ -447,7 +522,7 @@ function viewRail(mode){
  }else{
   if(mode==='investments'){
    const {region,route,section,labels}=s;
-   s={...defaults,region,route,section,labels,type:'Railway'}
+   s={...defaults,region,route,section,labels,view:'rail'}
   }else s.archive=mode==='archive';
   update(true)
  }
@@ -539,25 +614,25 @@ function selectLine(n){
 function draw(){
  if(page!=='Map'||!all||boot)return;
  const cs=corridors(),cids=cs.map(c=>c.i),z=map.getZoom(),wide=z>5.3,near=z>7,active=s.route>0;
- const refkey=[...cids,wide,near,s.base,s.archive,s.track,s.archive?s.section:''].join('/');
+ const refkey=[...cids,wide,near,s.base,railwayView(),s.archive,s.track,s.archive?s.section:''].join('/');
  const ports=geo.ports.filter(q=>q.c.some(n=>cids.includes(n)));
  if(lastUnder!==refkey){
   lastUnder=refkey;under.clearLayers();
   if(s.archive)drawRailArchive(cs,wide,near);
   else if(s.base){
-   for(const m of ['roads','rail']){
+   for(const m of railwayView()?['rail']:['roads','rail']){
     const coords=cs.flatMap(c=>c[m].map(line=>line.map(ll)));
-    if(coords.length)L.polyline(coords,{color:m==='rail'?'#506b7a':'#95a79c',weight:(m==='rail'?1.95:1.85)+(active?.45:0)+(wide?.6:0)+(near?1:0),opacity:.89,interactive:false,dashArray:m==='rail'?'4 3':null,lineCap:'butt',smoothFactor:.5}).addTo(under)
+    if(coords.length)L.polyline(coords,{color:m==='rail'?'#506b7a':'#95a79c',weight:(m==='rail'?1.95:1.85)+(active?.45:0)+(wide?.6:0)+(near?1:0),opacity:railwayView()?.53:.89,interactive:false,dashArray:m==='rail'&&!railwayView()?'4 3':null,lineCap:'butt',smoothFactor:.5}).addTo(under)
    }
-   for(const c of cs)for(const mode of ['rail','roads'])if(c[mode].length){
+   for(const c of cs)for(const mode of railwayView()?['rail']:['rail','roads'])if(c[mode].length){
     L.polyline(c[mode].map(line=>line.map(ll)),{color:'transparent',weight:wide?10:6}).addTo(under).bindTooltip('<b>'+esc(c.name)+'</b><br>Reference '+(mode==='rail'?'railway':'road'),{sticky:true}).on(focusRoute(c));
    }
-   for(const q of ports)L.circleMarker(ll(q.xy),{radius:wide?4.7:3.3,fillColor:'#fff',fillOpacity:1,color:'#426b5f',weight:1.45}).addTo(under).bindTooltip('<b>'+esc(q.name)+'</b><br>Reference seaport').on('click',()=>selectLine(q.c.find(n=>cids.includes(n))));
+   if(!railwayView())for(const q of ports)L.circleMarker(ll(q.xy),{radius:wide?4.7:3.3,fillColor:'#fff',fillOpacity:1,color:'#426b5f',weight:1.45}).addTo(under).bindTooltip('<b>'+esc(q.name)+'</b><br>Reference seaport').on('click',()=>selectLine(q.c.find(n=>cids.includes(n))));
   }
  }
  const last=lastSeen, changedSelection=selected!==lastSelection;
  lastSelection=selected;
- lastSeen=new Map(shown.map(p=>[p.id,stage(p)]));
+ lastSeen=new Map(shown.map(p=>[p.id,railwayView()?s.year:stage(p)]));
  const small=mobile(),size=small?(wide?23:20):(near?27:wide?25:22);
  const toDraw=s.archive?[]:shown.slice().sort((a,b)=>Number(a.id===selected)-Number(b.id===selected));
  marks.clearLayers();labels.clearLayers();activeLines.clear();hoverId='';
@@ -565,33 +640,40 @@ function draw(){
  const taken=[],bounds=map.getSize();
  const visible=(p,pad=50)=>p.x>-pad&&p.y>-pad&&p.x<bounds.x+pad&&p.y<bounds.y+pad;
  for(const p of toDraw)if(p.xy.length>1){
-  const pts=p.xy.map(ll),col=vals(p).map(colour),chosen=p.id===selected,w=(wide?4.4:3.2)+(chosen?1.9:0);
+  const pts=fragments(p).map(part=>part.map(ll)),col=vals(p).map(colour),chosen=p.id===selected,w=(wide?4.4:3.2)+(chosen?1.9:0);
   const subdued=selected?!chosen:spot.length&&!spot.includes(p.id);
   const line=(opt)=>L.polyline(pts,{renderer:inkLayer,smoothFactor:.25,interactive:false,bubblingMouseEvents:false,...opt}).addTo(marks);
   line({color:'#fff',weight:w+2.7,opacity:subdued?.45:.92});
   if(chosen)line({color:col[0],weight:w+9,opacity:.15});
+  const traceDash=wider(p)&&col.length===1?'6 5':null;
+  const freshRail=railwayView()&&thisYear(p)&&!subdued&&last.get(p.id)!==s.year;
+  if(freshRail&&motion()){
+   const halo=line({color:col[0],weight:w+8,opacity:0,dashArray:traceDash});
+   halo.getElement().animate([{opacity:.46},{opacity:0}],{duration:1250,easing:'ease-out'})
+  }
   let strokes=col.map((c,i)=>{
-   const l=line({color:c,weight:w,opacity:subdued?.44:1,dashArray:i?'8 '+((col.length-1)*8):null,dashOffset:String(i*8),lineCap:'round',className:'trace'});
+   const l=line({color:c,weight:w,opacity:subdued?.32:railwayView()&&!chosen&&!thisYear(p)?.69:1,dashArray:i?'8 '+((col.length-1)*8):traceDash,dashOffset:String(i*8),lineCap:'round',className:'trace'});
    const el=l.getElement();el.style.setProperty('--sw',w+'px');
-   if(motion()&&(!last.has(p.id)||changedSelection&&chosen)&&!i&&col.length===1){
+   if(!p.rail&&motion()&&(!last.has(p.id)||changedSelection&&chosen)&&!i&&col.length===1){
     const len=el.getTotalLength();if(len>10)el.animate([{strokeDasharray:len+' '+len,strokeDashoffset:len},{strokeDasharray:len+' '+len,strokeDashoffset:0}],{duration:420,easing:'cubic-bezier(.15,.55,.3,1)'})
    }
    return el;
   });
   // Centre markings only on linework retained from the original atlas.
-  if(s.view==='type'&&col.length===1&&wide&&['Highway','Railway'].includes(p.type)){
+  if(s.view==='type'&&col.length===1&&wide&&!wider(p)&&['Highway','Railway'].includes(p.type)){
    const road=p.type==='Highway';
    line({color:'#fff',weight:road?1.15:1.75,opacity:subdued?.35:.95,lineCap:'butt',dashArray:road?'5 5':'4 2.4'});
   }
   activeLines.set(p.id,strokes);
   const hit=line({color:'transparent',weight:14,interactive:true});interact(hit,p,{sticky:true})
  }
+ if(!s.archive&&selected)endpoints(project(selected),taken);
  if(!s.archive)drawPins(visible,taken,size,near,wide,last,changedSelection,previous);
  for(const el of previous.values())map.removeLayer(el.holder);
  firstOpen=false;
  if(s.labels)drawLabels(cs,taken,size,z);
 }
-function tip(p){return '<div class="tiphead">'+symbol(p.type)+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+'</div><b>'+esc(p.name)+'</b><div class="tipcountry">'+esc(p.country)+'</div><div class="tipstage">'+tag(stage(p))+'<span>'+stageSummary(p)+'</span></div>'+(role()?'<div class="tipcountry">'+esc(vals(p).join(' · '))+'</div>':'')}
+function tip(p){return '<div class="tiphead">'+symbol(p.type)+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+'</div><b>'+esc(p.name)+'</b><div class="tipcountry">'+esc(p.country)+(p.rail?' · '+esc(p.rail.form):'')+'</div><div class="tipstage">'+tag(stage(p))+'<span>'+stageSummary(p)+'</span></div>'+(role()?'<div class="tipcountry">'+esc(vals(p).join(' · '))+'</div>':'')}
 let labelMeasure;
 const keyCities=['Dakar','Cairo','Mombasa','Lobito','Durban','Algiers','Lagos','Douala','Dar es Salaam','Abidjan','Djibouti','Cape Town','Maputo','Khartoum','Tripoli','Nairobi','Bamako','Lusaka','Addis Ababa','Walvis Bay','Kampala','Tunis','Beira','Nacala','Pointe-Noire','Johannesburg','Kigali','Agadez','Ouagadougou','N’Djamena','Lubumbashi','Bangui','Gaborone','Kano','Conakry','Tanger','Tamanrasset','Casablanca','Niamey'];
 const displayName=n=>({Tanger:'Tangier',Bobo:'Bobo-Dioulasso',Boulai:'Garoua-Boulaï',Gabes:'Gabès'})[n]||n;
@@ -615,7 +697,7 @@ function drawLabels(cs,taken,size,z){
    if(name&&name.length<35&&entry.p.note.startsWith('Named place'))candidates.push({name,xy:centreOf(entry.p),local:true})
   }
  }
- const placed=new Set(),h=phone?15:17,fs=phone?11:12;
+ const placed=new Set(selected&&z>5?endsOf(project(selected)).map(e=>e[0]):[]),h=phone?15:17,fs=phone?11:12;
  labelMeasure??=document.createElement('canvas').getContext('2d');
  labelMeasure.font='550 '+fs+'px Atlas, Arial, sans-serif';
  for(const {name,xy,local} of candidates){
@@ -653,26 +735,27 @@ function panel(){
  if(selected)return details(project(selected));if(spot.length)return spotList();
  let c=rte(s.route),cs=geo.corridors.filter(c=>s.region==='Africa'||s.region===c.region),regs=['Africa',...uniq(geo.corridors.map(c=>c.region))];
  if(s.archive)return railPanel(root,cs,regs,sc);
- let k=role()?'party':s.view,choices=rank(all.filter(p=>match(p,k)),s.view);
- if(!role())choices=(s.view==='type'?types:stages).map(a=>[a,choices.find(([t])=>t===a)?.[1]||0]);
+ let k=legendField(),choices=rank(all.filter(p=>match(p,k)),s.view);
+ if(!role())choices=(railwayView()?workTypes:s.view==='type'?types:stages).map(a=>[a,choices.find(([t])=>t===a)?.[1]||0]);
  if(s[k]&&!choices.some(([key])=>key===s[k]))choices.unshift([s[k],0]);
  const graphic=s.view==='type'&&shown.length?'<div class="shares" aria-hidden="true">'+types.map(k=>'<i style="flex:'+shown.filter(p=>p.type===k).length+';background:'+colour(k)+'"></i>').join('')+'</div>':'';
  let keyHTML=choices.map(([a,n])=>'<button class="key" aria-pressed="'+(s[k]===a)+'" data-key="'+esc(a)+'" '+(n||s[k]===a?'':'disabled')+'>'+(s.view==='type'?symbol(a):tag(a))+'<span>'+esc(label(a))+'</span><small>'+n+'</small></button>').join('');
- const filters=[s.view!=='type'?select('type',[['','All types'],...types.map(x=>[x,x])],s.type,'Infrastructure type'):'',s.view!=='stage'?select('stage',[['','All stages'],...stages.map(x=>[x,label(x)])],s.stage,'Investment stage'):'',select('work',[['','All works'],['New','New works'],['Upgrade','Upgrades'],['Unclassified','Unclassified']],s.work,'New works or upgrades')];
- root.innerHTML='<div class="panel-heading"><h2>'+esc(s.region)+'</h2><button class="link" data-act="reset">Reset</button>'+mobileClose+'</div><div class="scroll"><div class="tabs">'+regs.map(r=>'<button aria-pressed="'+(s.region===r)+'" data-region="'+esc(r)+'">'+(r==='Africa'?'All Africa':esc(r))+'</button>').join('')+'</div>'+
+ const filters=[railwayView()?select('railTag',[['','All rail works'],...railTags().map(x=>[x,x])],s.railTag,'Railway works'):s.view!=='type'?select('type',[['','All types'],...types.map(x=>[x,x])],s.type,'Infrastructure type'):'',s.view!=='stage'?select('stage',[['','All stages'],...stages.map(x=>[x,label(x)])],s.stage,'Investment stage'):'',select('work',[['','All works'],['New','New works'],['Upgrade','Upgrades'],['Mixed','Mixed works'],['Unclassified','Unclassified']],s.work,'New works or upgrades')];
+ root.innerHTML='<div class="panel-heading"><h2>'+esc(railwayView()?'Railway change':s.region)+'</h2><button class="link" data-act="reset">Reset</button>'+mobileClose+'</div><div class="scroll"><div class="tabs">'+regs.map(r=>'<button aria-pressed="'+(s.region===r)+'" data-region="'+esc(r)+'">'+(r==='Africa'?'All Africa':esc(r))+'</button>').join('')+'</div>'+
  (s.within?'<div class="scope-note">Within '+s.within.split(',').length+' selected investment'+(s.within.includes(',')?'s':'')+'<button class="link" data-act="release">Remove limit</button></div>':'')+
  field('Corridor','route',[[0,'All corridors ('+cs.length+')'],...cs.map(c=>[c.i,c.name+' · '+c.alias])])+
  (c?sectionControls(c):'<div class="profile-access browse"><button class="link" data-page="Overview">Corridor profiles '+svg('M4 12h16m-6-6 6 6-6 6')+'</button><button class="link" data-act="archive">Historic railways '+svg('M4 12h16m-6-6 6 6-6 6')+'</button></div>')+
  '<div class="section">'+field('Map by','view',Object.entries(views),'view')+(role()&&!reviewView()?field('Group by','group',groupChoices)+field(s.view==='fund'?'Financier':'Contractor','party',[['','All participants'],...uniq(all.flatMap(p=>vals(p))).sort().map(v=>[v,v])]):'')+
- '<div class="inline">'+filters.filter(Boolean).slice(0,2).join('')+'</div>'+(role()?field('Works','work',[['','All works'],['New','New works'],['Upgrade','Upgrades'],['Unclassified','Unclassified']]):'')+'</div>'+
+ '<div class="inline">'+filters.filter(Boolean).slice(0,2).join('')+'</div>'+(role()?field('Works','work',[['','All works'],['New','New works'],['Upgrade','Upgrades'],['Mixed','Mixed works'],['Unclassified','Unclassified']]):'')+'</div>'+
  '<div class="section"><div class="row"><div class="total"><b>'+shown.length+'</b> investment'+(shown.length===1?'':'s')+'</div><button class="link" data-page="Dataset">View records</button></div>'+
- graphic+'<div class="keys '+(s.view!=='type'?'long ':'')+(choices.length>7?'many':'')+'">'+keyHTML+'</div>'+
- '<div class="count-note"><span class="count-ring" aria-hidden="true"><span>3</span></span><span>Numbers count investments. '+(s.view==='type'?'Rings show the mix of types.':s.view==='stage'?'Rings show the mix of stages.':role()&&!reviewView()?'Rings show shares of mentions.':'Rings show review results.')+'</span></div>'+
+ graphic+'<div class="keys '+(s.view!=='type'&&!railwayView()?'long ':'')+(choices.length>7?'many':'')+'">'+keyHTML+'</div>'+
+ (railwayView()?annualRail()+railHelp():'<div class="count-note"><span class="count-ring" aria-hidden="true"><span>3</span></span><span>Numbers count investments. '+(s.view==='type'?'Rings show the mix of types.':s.view==='stage'?'Rings show the mix of stages.':role()&&!reviewView()?'Rings show shares of mentions.':'Rings show review results.')+'</span></div>')+
  (role()&&!reviewView()?'<p class="hint">Split colours show shared roles. Counts can overlap.</p>':'')+
  (shown.length||(s.section&&!profileRecords(c,s.section).length)?'':'<p class="hint">No records match these filters. <button data-act="reset" class="link">Show all</button></p>')+
  '</div><div class="section"><div class="row"><label class="check"><input type="checkbox" data-field="base" '+(s.base?'checked':'')+'>Pre-2016 network</label><label class="check"><input type="checkbox" data-field="labels" '+(s.labels?'checked':'')+'>Labels</label></div>'+
- (s.base?'<div class="basekey"><span><i></i>Road</span><span><i class="rail"></i>Railway</span><span><i class="port"></i>Seaport</span></div><p class="hint">Selected links from the 2013 archive. Gaps remain.</p>':'')+
+ (railwayView()?(s.base?'<p class="hint">Grey lines show selected railways from the 2013 archive. Operation is unverified.</p>':''):s.base?'<div class="basekey"><span><i></i>Road</span><span><i class="rail"></i>Railway</span><span><i class="port"></i>Seaport</span></div><p class="hint">Selected links from the 2013 archive. Gaps remain.</p>':'')+
  '</div>'+
+(!railwayView()?'<button class="link rail-open playlink" data-act="railInvestments">Railway change · 2016–2026 '+svg('M4 12h16m-6-6 6 6-6 6')+'</button>':'')+
 (s.route?'<button class="link rail-open" data-act="archive">Explore historic railways '+svg('M4 12h16m-6-6 6 6-6 6')+'</button>'+sections(c)+'<div class="section"><h3>Along the corridor</h3>'+shown.map(p=>'<button class="projectRow" data-id="'+p.id+'">'+esc(p.name)+'<small>'+stageSummary(p)+'</small></button>').join('')+'</div>':'')+'</div>'+
  '<div class="foot"><button data-act="fit">Fit records</button><button data-act="save">Copy view link</button></div>';
  root.querySelector('.scroll').scrollTop=panelKey==='controls'?sc:0;panelKey='controls'
@@ -684,7 +767,7 @@ function details(p){
  $('panel').innerHTML='<div class="panel-heading"><button data-act="'+(spot.length?'list':'controls')+'" class="link" style="margin-left:0">'+(spot.length?'Back to group':'Map controls')+'</button><button aria-label="Close record" class="icon-button" data-act="back">×</button></div>'+
  '<div class="scroll detail"><div class="kicker">'+symbol(p.type)+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+' · '+esc(p.country)+'</div><h2 class="sideTitle">'+esc(p.name)+'</h2><p class="hint">Highest stage through '+s.year+'<br>'+tag(stage(p))+' '+stageSummary(p)+'</p>'+
  p.c.map(n=>'<button class="link" style="text-align:left;display:block" data-route="'+n+'">'+esc(rte(n).name)+'</button>').join('')+
- ((p.recent&&p.checks.length)?'<div class="section note11"><h3>'+esc(p.recent==='New in Round 11'?p.recent:p.checks[0][0])+'</h3><p>'+esc(p.checks[0][1])+'</p></div>':'')+'<div class="section"><h3>Full investment history</h3>'+p.events.map(([y,k,t])=>'<div class="stageDot"><strong>'+tag(k)+y+' · '+label(k)+'</strong><p>'+esc(t)+'</p></div>').join('')+'<p>'+esc(p.note)+' · '+esc(p.id)+'</p></div>'+
+ railDetail(p)+((p.recent&&p.checks.length)?'<div class="section note11"><h3>'+esc(p.recent==='New in Round 11'?p.recent:p.checks[0][0])+'</h3><p>'+esc(p.checks[0][1])+'</p></div>':'')+'<div class="section"><h3>Full investment history</h3>'+p.events.map(([y,k,t])=>'<div class="stageDot"><strong>'+tag(k)+y+' · '+label(k)+'</strong><p>'+esc(t)+'</p></div>').join('')+'<p>'+esc(p.note)+' · '+esc(p.id)+'</p></div>'+
  '<div class="section"><h3>Financiers</h3>'+people('fund')+'</div><div class="section"><h3>Contractors</h3>'+people('build')+'</div>'+
  '<div class="section"><h3>Reported amounts</h3>'+(p.money.map(a=>'<div class="pair"><b>'+esc(amount(a))+'</b></div>').join('')||'<p class="hint">No verified amount recorded</p>')+(p.money.length>1?'<p class="hint">Figures may overlap. Read each amount separately.</p>':'')+
  '</div>'+p.checks.slice(p.recent?1:0).map(([v,n])=>'<details class="section"><summary>'+esc(v)+'</summary><p>'+esc(n)+'</p></details>').join('')+'<div class="section sources"><h3>Evidence</h3>'+p.sources.map((v,i)=>link([(i+1)+' · '+v[0],v[1]])).join('')+'<p class="hint">Locations and alignments are approximate.</p></div></div><div class="foot"><button data-act="zoom" class="primary">Locate on map</button><button data-act="save">Copy view link</button></div>';
@@ -692,17 +775,22 @@ function details(p){
 }
 function update(refit=false){
  $('stage').classList.toggle('historical',s.archive);
+ $('stage').classList.toggle('railmode',railwayView()&&!s.archive);
  $('time').hidden=s.archive;$('railShelf').hidden=!s.archive;
  $('filters').textContent=s.archive?'Routes':'Filters';
  if(s.archive){selected='';spot=[]}
  $('search').placeholder=$('search').offsetWidth<243?'Search':$('search').offsetWidth<275?'Search the atlas':'Search corridor, country or investor';
- $('pocket').innerHTML=role()?'':(s.view==='stage'?stages:types).map(k=>'<button data-key="'+k+'" aria-pressed="'+(s[s.view]===k)+'">'+(s.view==='stage'?tag(k):symbol(k))+label(k)+'</button>').join('');
+ $('pocket').innerHTML=role()?'':(railwayView()?workTypes:s.view==='stage'?stages:types).map(k=>'<button data-key="'+k+'" aria-pressed="'+(s[legendField()]===k)+'">'+(s.view==='stage'||railwayView()?tag(k):symbol(k))+label(k)+'</button>').join('');
  shown=all.filter(p=>match(p));
  if(selected&&!shown.includes(project(selected)))selected='';
  if(spot.length)spot=spot.filter(id=>shown.includes(project(id)));
  const n=corridors().length,title=s.route?[rte(s.route).name,sectionFor(rte(s.route),s.section)?.[1]].filter(Boolean).join(' · '):s.region+' · '+n+' corridors';
  const gap=s.section&&!profileRecords(rte(s.route),s.section).length;
- $('status').innerHTML='<strong>'+esc(title)+'</strong><span>'+(gap?'Evidence gap · 2016–2026':countOf(shown.length,'investment')+' · '+rng())+'</span>';
+ $('status').innerHTML='<strong>'+esc(railwayView()&&!s.route&&s.region==='Africa'?'Railway change · '+s.year:title)+'</strong><span>'+(gap?'Evidence gap · 2016–2026':countOf(shown.length,'investment')+' · '+rng())+'</span>';
+ if(railwayView()&&!s.archive){
+  const n=shown.filter(thisYear).length;
+  $('status').innerHTML='<strong>'+esc(s.route?rte(s.route).name:s.region==='Africa'?'Railway change':s.region)+' · '+s.year+'</strong><span>'+countOf(n,'project')+' · '+countOf(shown.reduce((a,p)=>a+p.events.filter(e=>e[0]===s.year).length,0),'milestone')+'</span>';
+ }
  panel();if(!s.archive)timeline();if(refit)fitArea();draw()
 }
 const showSheet=()=>$('stage').classList.add('open'),closeSheet=()=>$('stage').classList.remove('open');
@@ -720,7 +808,7 @@ function routeOpen(n){
 function openProject(id,focus=false){
  s.archive=false;s.track='';
  stop();if(!spot.includes(id)||focus){spot=[];focusOrigin=id;}const p=project(id);if(!match(p))s={...defaults};selected=id;show('Map');showSheet();
- if(focus){fit(p.xy,8)}
+ if(focus||endsOf(p).length){fit(boundsOf(p),8)}
 }
 function change(k,v){
  if(k==='profileArea'){profileSection=v;profileYear=0;refreshProfile('[data-field="profileArea"]');return}
@@ -730,6 +818,10 @@ function change(k,v){
  stop();selected='';
  spot=[];if(['region','view','route','section','type','group'].includes(k))panelKey='';if(k==='region')s.route=0;
  if(k==='group'||k==='view')s.party='';
+ if(k==='view'){
+  if(v==='rail'||railwayView()){s.type='';s.work=''}
+  s.railTag=''
+ }
  s[k]=k==='route'||k==='group'?Number(v):v;
  update(k==='route'||k==='region'||k==='section');
  if(s.archive){archiveLink();if(mobile()&&k!=='labels')closeSheet()}
@@ -738,7 +830,7 @@ function change(k,v){
 function histogram(){
  const bins=Array.from({length:11},()=>0);
  for(const p of all){
-  if(!inScope(p)||(s.section&&!p.secs.includes(s.section))||(s.route&&!p.c.includes(s.route))||(s.region!=='Africa'&&!p.c.some(n=>rte(n).region===s.region))||(s.type&&p.type!==s.type)||(s.work&&p.work!==s.work)||(role()&&s.party&&!vals(p).includes(s.party)))continue;
+  if(!railwayFilter(p)||!inScope(p)||(s.section&&!p.secs.includes(s.section))||(s.route&&!p.c.includes(s.route))||(s.region!=='Africa'&&!p.c.some(n=>rte(n).region===s.region))||(s.type&&p.type!==s.type)||(s.work&&p.work!==s.work)||(role()&&s.party&&!vals(p).includes(s.party)))continue;
   for(const [year] of p.events)if(!s.stage||stageAt(p,year)===s.stage)bins[year-2016]++;
  }
  const top=Math.max(1,...bins);
@@ -762,7 +854,7 @@ function timeline(){
 function stop(){if(timer){clearInterval(timer);timer=0;timeline()}}
 function play(){
  if(timer)return stop();selected='';spot=[];if(s.year===2026)s.year=2016;
- timer=setInterval(()=>{s.year++;if(s.year===2026)stop();update()},1400);update()
+ timer=setInterval(()=>{s.year++;if(s.year===2026)stop();update()},railwayView()?2400:1400);if(railwayView())closeSheet();update()
 }
 function show(next){
  stop();const prev=page;page=next;
@@ -898,7 +990,7 @@ function profileEntry(p){
  <span class="events">${events.map(([y,k])=>`<span>${tag(k)}${y} · ${label(k)}</span>`).join('')}</span></summary>
  <div class="entry-body"><div class="entry-actions"><strong>${esc(p.id)} · Highest stage through ${profileYear||2026} · ${label(stage)}</strong>
  <button class="quiet" data-locate="${esc(p.id)}">View on map</button></div>
- ${events.map(([y,k,t])=>`<p><b>${y} · ${label(k)}</b> ${esc(t)}</p>`).join('')}
+ ${railDetail(p)}${events.map(([y,k,t])=>`<p><b>${y} · ${label(k)}</b> ${esc(t)}</p>`).join('')}
  <dl><dt>Financiers</dt><dd>${people('fund')}</dd><dt>Contractors</dt><dd>${people('build')}</dd><dt>Reported amounts</dt><dd>${p.money.map(a=>esc(amount(a))).join('<br>')||'Unconfirmed'}${p.money.length>1?'<br>Figures may overlap.':''}</dd><dt>Sources</dt><dd>${p.sources.map((v,i)=>link([(i+1)+' · '+v[0],v[1]])).join(' ')}</dd></dl></div></details>`
 }
 function profile(){
@@ -969,7 +1061,7 @@ function drawLocator(c,records){
  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,window.devicePixelRatio||1);
  if(!w||!h||!ctx)return;
  canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
- const extent=c.axis.flat().concat(c.rail.flat(),profileRecords(c).flatMap(p=>p.xy));
+ const extent=c.axis.flat().concat(c.rail.flat(),profileRecords(c).flatMap(boundsOf));
  const xs=extent.map(a=>a[0]),ys=extent.map(a=>a[1]);
  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const cos=Math.cos(Math.PI*(y0+y1)/360),scale=Math.min((w-48)/Math.max(.1,(x1-x0)*cos),(h-38)/Math.max(.1,y1-y0));
@@ -997,7 +1089,7 @@ function drawLocator(c,records){
  for(const points of c.rail){ctx.beginPath();path(points);ctx.stroke()}
  ctx.setLineDash([]);
  ctx.strokeStyle='#176e60';ctx.lineWidth=2.3;ctx.lineCap='round';
- for(const p of records)if(p.xy.length>1){ctx.beginPath();path(p.xy);ctx.stroke()}
+ for(const p of records)if(p.xy.length>1){ctx.beginPath();for(const line of fragments(p))path(line);ctx.save();if(wider(p))ctx.setLineDash([4,3]);ctx.stroke();ctx.restore()}
  ctx.lineWidth=1.3;ctx.strokeStyle='#fff';ctx.fillStyle='#176e60';
  for(const p of records)if(p.xy.length===1){ctx.beginPath();ctx.arc(...xy(p.xy[0]),3.3,0,Math.PI*2);ctx.fill();ctx.stroke()}
  const boxes=[];
@@ -1014,7 +1106,7 @@ function drawLocator(c,records){
 }
 
 
-function sub(){return esc([s.route?rte(s.route).name:s.region,sectionFor(rte(s.route),s.section)?.[1],rng(),s.type,s.work,label(s.stage),s.party,s.within?'Within selection':''].filter(Boolean).join(' · '))}
+function sub(){return esc([s.route?rte(s.route).name:s.region,sectionFor(rte(s.route),s.section)?.[1],rng(),railwayView()?'Railway change':s.type,s.railTag,s.work,label(s.stage),s.party,s.within?'Within selection':''].filter(Boolean).join(' · '))}
 // Analysis owns its scope and grouping. Reading a chart never changes the map.
 let useSelection=false, compareBy=1;
 function currentSelection(){
@@ -1039,13 +1131,13 @@ function mapBar(roleKey,party){
  // A second participant filter, an open record or a pin group can define a
  // narrower set than region and time alone. Keep it when switching roles.
  if(!useSelection)s={...defaults,labels:s.labels,base:s.base};
- else if(selected||spot.length||(role()&&s.party)){
+ else if(selected||spot.length||railwayView()||(role()&&s.party)){
   s.within=currentSelection().map(p=>p.id).join(',')
  }
- s.group=compareBy;s.view=roleKey;s.party=party;selected='';spot=[];
+ s.group=compareBy;s.railTag='';s.view=roleKey;s.party=party;selected='';spot=[];
  show('Map');closeSheet();fitResults()
 }
-function indexText(p){return norm([p.id,p.name,p.country,p.type,p.work,p.recent,p.note,p.fund.flat(),p.build.flat(),p.c.map(n=>[rte(n).name,rte(n).alias]),p.note].join(' '))}
+function indexText(p){return norm([p.id,p.name,p.country,p.type,p.work,p.rail?.tags||[],p.rail?.scope||'',p.recent,p.note,p.fund.flat(),p.build.flat(),p.c.map(n=>[rte(n).name,rte(n).alias]),p.note].join(' '))}
 function matches(p,q){return norm(q).split(' ').every(t=>indexText(p).includes(t))}
 function tableRows(){return shown.filter(p=>matches(p,datasetQ)).sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name))}
 function dataset(){
@@ -1057,10 +1149,10 @@ function table(){
  $('rows').innerHTML=rows.map(p=>'<button class="dataRow" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b><small>'+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+'</small></span><span>'+esc(p.country)+'</span><span>'+tag(stage(p))+' '+stageSummary(p)+'</span><span>'+esc(p.fund.map(a=>a[0]).join(', ')||'Unconfirmed')+'</span><span>'+esc(p.build.map(a=>a[0]).join(', ')||'Unconfirmed')+'</span><span>'+esc(p.money.length>1?p.money.length+' figures':p.money.length?amount(p.money[0]):'Unconfirmed')+'</span></button>').join('')||'<p style="padding:10px">No matching records.</p>'
 }
 function download(){
- const data=[['id','investment','country','corridors','asset_type','works','through_year','last_reported_year','last_reported_stage','milestones_full_history','financiers','contractors','amounts_original_currency_and_basis','notes','source_links','corridor_references','indicative_longitude','indicative_latitude','location_basis','review_11','round_10','delivery_review','procurement_review','review_notes','section_ids','highest_stage','highest_stage_year','latest_milestone_stage','latest_milestone_year','latest_milestone_text']];
+ const data=[['id','investment','country','corridors','asset_type','works','through_year','last_reported_year','last_reported_stage','milestones_full_history','financiers','contractors','amounts_original_currency_and_basis','notes','source_links','corridor_references','indicative_longitude','indicative_latitude','location_basis','review_11','round_10','delivery_review','procurement_review','review_notes','section_ids','highest_stage','highest_stage_year','latest_milestone_stage','latest_milestone_year','latest_milestone_text','rail_works','rail_scope','rail_classification_basis','rail_location_basis','rail_reference_links','rail_endpoints','rail_place_sources']];
  for(let p of tableRows()){
  const {highest,latest}=evidenceAt(p),x=centreOf(p),str=a=>a.map(row=>row.join(' · ')).join(' | ');
- data.push([p.id,p.name,p.country,p.c.map(n=>rte(n).name).join(' | '),p.type,p.work,s.year,latest[0],label(highest[1]),str(p.events),str(p.fund),str(p.build),p.money.join(' | '),p.note,str(p.sources),str(p.c.map(n=>rte(n).src)),...x,p.note,p.recent,p.discovery,p.delivery,p.proc,str(p.checks),p.secs.join(" | "),label(highest[1]),highest[0],label(latest[1]),latest[0],latest[2]])
+ data.push([p.id,p.name,p.country,p.c.map(n=>rte(n).name).join(' | '),p.type,p.work,s.year,latest[0],label(highest[1]),str(p.events),str(p.fund),str(p.build),p.money.join(' | '),p.note,str(p.sources),str(p.c.map(n=>rte(n).src)),...x,p.note,p.recent,p.discovery,p.delivery,p.proc,str(p.checks),p.secs.join(" | "),label(highest[1]),highest[0],label(latest[1]),latest[0],latest[2],p.rail?.tags.join(' | ')||'',p.rail?.scope||'',p.rail?.basis||'',p.rail?.location||'',p.rail?.links?.join(' | ')||'',endsOf(p).map(([name,pt])=>name+' '+pt.join(', ')).join(' | '),p.rail?.places?.join(' | ')||''])
  }
  const csv=data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='African_trade_corridors_'+rng()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -1068,12 +1160,15 @@ function download(){
 function methods(){
  $('page').innerHTML='<article class="article"><div class="pagetop"><h2>Sources &amp; method</h2><div class="action"><button data-page="Overview">Corridor index</button><button data-page="Map" class="primary">Return to map</button></div></div>'+
  '<h3>What is included?</h3><p>This research edition covers a selection of international trade corridors across five African regions. Inclusion requires a direct connection to a recognised corridor and evidence of a physical investment. Each route in the index has a reference. The register contains 891 investment packages on 137 of the 142 sections. A package can be a separately identifiable asset within a shared programme or concession. Each investment has its own sources. The map is incomplete, especially for smaller facilities and inland links. A blank area does not establish an absence of investment.</p>'+
- '<h3>Round 11 · Checking the evidence</h3><p>The review added 58 packages, removed one routine maintenance contract and revised nine milestone histories. The review revisited the 108 additions, 115 unresolved leads and nine blank sections from Round 10. Choose Map by → Round 11 review to see the status of each record. The follow-up targeted known gaps. It cannot establish completeness. Corroborated marks further documentary support for the milestone. A second URL can repeat earlier reporting, particularly where a project participant issued both reports. Four contested records remain visible under Needs review. The independent evidence behind each decision varies.</p><p>Works are classified as new or upgraded where the original atlas or the name of the package explicitly identifies the type. The other records remain unclassified. Some locations are reference towns. Locations include <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), UN/LOCODE and Mapcarta using © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Source dates can differ from the dates when works began.</p>'+
+ '<h3>Round 11 · Checking the evidence</h3><p>The review added 58 packages, removed one routine maintenance contract and revised nine milestone histories. The review revisited the 108 additions, 115 unresolved leads and nine blank sections from Round 10. Choose Map by → Round 11 review to see the status of each record. The follow-up targeted known gaps. It cannot establish completeness. Corroborated marks further documentary support for the milestone. A second URL can repeat earlier reporting, particularly where a project participant issued both reports. Four contested records remain visible under Needs review. The independent evidence behind each decision varies.</p><p>Outside the railway review, the original register or the package title identifies new works and upgrades. Other packages remain unclassified. Some locations are reference towns. Locations include <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), UN/LOCODE and Mapcarta using © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Source dates can differ from the dates when works began.</p>'+
  '<h3>How to read the map</h3><p>The bars above the timeline count dated milestones each year for the selected filters. A project can have multiple milestones. The faint lines and hollow seaport circles show selected infrastructure from the <a target="_blank" rel="noopener" href="https://github.com/nvkelso/natural-earth-vector/tree/24181daeea339ba2d8224773854b316b3bfba97f/10m_cultural">2013 Natural Earth archive</a>. Roads show generalised connections with gaps including Bissau–Conakry, Ouesso–Bangui and Tete–Blantyre.</p>'+
  '<h3>Historic railways</h3><p><button class="link" data-act="openArchive">Explore the railway archive</button> to inspect selected links on recognised trade corridors. The reference layer uses Natural Earth Railroads 2.0.0 at 1:10 million, archived on 2 June 2013. The date identifies the source snapshot. It cannot establish which tracks were open in 2015, when a route opened or whether it carried freight. Some routes closed, and later additions before 2016 may be missing.</p>'+
  '<p>The map follows archived track vertices between named places, using the earlier atlas paths as guides. We kept discontinuities in the source and left questionable detours out. The map simplifies small bends. Each corridor counts its own links, including shared track. Links indicate geography, not a count of physical lines or investment packages. An empty section can reflect incomplete mapping. When you select Analysis or Dataset from this view, it opens the railway investment selection for that geography. Analysis starts on the full dataset as usual.</p>'+
  '<p>Coloured symbols identify investments. A number counts distinct investments grouped at this scale. Its ring shows the mix of categories in the selected view. Financier and contractor colours represent mentions, so one investment can contribute to several colours. Select a large group to zoom in. In a small group the symbols spread apart. Fine lines connect the symbols to their original reference points. Their screen positions do not indicate separate sites. Coloured route sections show approximate extents based on published endpoints, intermediate locations or the older alignment. Some records locate a single point on a longer project. The positions are for regional comparison. They cannot establish exact works boundaries, route lengths or navigable paths.</p>'+
  '<p>Country outlines and disputed lines use <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> geography shared with the Political Transitions atlas. No position on legal status or boundaries is implied.</p>'+
+ '<h3>Railway change</h3><p>Choose Map by → Railway change and press play. Highlighted projects have at least one milestone in the selected year. The milestone figures count dated reports by stage. Project colours describe the works across the whole investment. The animation shows evidence over time and cannot establish how far construction had advanced along a route.</p>'+
+ '<p>The 104 railway packages comprise 28 new investments, 73 upgrades to existing assets and two combining both. The earlier use of the Kongolo workshop site remains unclear. New works include extensions and facilities. Additional tracks and modernisation of existing track count as upgrades. A new line alongside an older gauge does not establish a gauge conversion. A project can have several work tags. Electrification includes electric equipment on new lines.</p>'+
+ '<p>Solid lines approximate 25 project routes. Broken lines show 10 wider or partial routes and five indicative alignments. Where the route is unknown, 17 projects have pairs of endpoint places visible on selection and 47 have single place references. Endpoints represent localities. Some markers locate a corridor or the midpoint of a route. The project record explains each decision. Never use these geometries to calculate track length or cost per kilometre.</p>'+
  '<h3>How the timeline works</h3><p>Through year includes investments with a milestone by the selected year. Single year requires a milestone in that year. Both show the highest stage documented through the selected year and the latest year of evidence for that stage. Later financing appears separately and leaves the stage unchanged. With a stage filter, each bar counts all milestones for investments at that stage at the end of that year. Selecting a project always opens its full history. An old report of construction may remain the latest evidence. That does not establish that work is still under way today.</p>'+
  '<p>Formally financed requires documented financing, such as a signed agreement. Construction requires evidence of works. Completed records the documented handover, completion or opening to use, as specified for that project. Where only a reporting year is known, the record indicates that limitation. Works already under construction at the beginning of 2016 can appear in the opening year. Proposals alone are excluded.</p>'+
  '<h3>Analysis</h3><p>Full dataset covers all investments through 2026. Map selection uses the highlighted investment or group when one is open. Otherwise it follows the map filters and timeline, including records outside the current zoom. Changing the comparison leaves the map intact. Select a bar to map the records it counts.</p>'+
@@ -1111,6 +1206,8 @@ function bind(){
   if(d.act==='archive'){viewRail('archive');return}
   if(d.act==='exitRail'){viewRail('exit');return}
   if(d.act==='profileRail'){viewRail('profile');return}
+  if(d.act==='annual'){stop();railEvents($('panel'));$('panel').querySelector('button').focus({preventScroll:true});return}
+  if(d.act==='allRail'){panel();$('panel').querySelector('[data-act=annual]')?.focus({preventScroll:true});return}
   if(d.act==='railInvestments'){viewRail('investments');return}
   if(d.railRoute!==undefined){change('route',d.railRoute);return}
   if(d.track!==undefined){map.closePopup();chooseTrack(d.track);return}
@@ -1128,8 +1225,8 @@ function bind(){
   if(d.region){change('region',d.region);return}
   if(d.route){routeOpen(Number(d.route));return}
   if(d.year){stop();s.year=Number(d.year);selected='';spot=[];update();return}
-  if(d.key){const k=role()?'party':s.view;change(k,s[k]===d.key?'':d.key);return}
-  if(d.id){openProject(d.id,!!b.closest('#matches,#rows'));return}
+  if(d.key){const k=legendField();change(k,s[k]===d.key?'':d.key);return}
+  if(d.id){openProject(d.id,panelKey==='year'||!!b.closest('#matches,#rows'));return}
   if(d.role){
    if(d.party&&page==='Analysis'){mapBar(d.role,d.party);return}
    if(d.person){s={...defaults,group:0}}
@@ -1143,7 +1240,7 @@ function bind(){
    case 'list':selected='';panel();draw();showSheet();break;
    case 'controls':spot=[];selected='';update();showSheet();break;
    case 'done':closeSheet();break;
-   case 'zoom':fit(project(selected).xy,Math.max(map.getZoom(),9));closeSheet();break;
+   case 'zoom':fit(boundsOf(project(selected)),Math.max(map.getZoom(),9));closeSheet();break;
    case 'reset':case 'clear':reset();break;
    case 'release':change('within','');break;
    case 'fit':fitResults();closeSheet();break;
