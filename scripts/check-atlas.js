@@ -27,7 +27,7 @@ for (const p of inventory) {
 }
 for (const [,file] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (/^(https?:|data:|#)/.test(file)) continue;
-  assert.ok(!file.startsWith('/') && fs.existsSync('dist/' + file), 'Missing relative asset ' + file);
+  assert.ok(!file.startsWith('/') && fs.existsSync('dist/' + file.split('?')[0]), 'Missing relative asset ' + file);
 }
 console.log(inventory.length + ' records across ' + corridors.length + ' corridors checked.');
 
@@ -62,3 +62,35 @@ for(const p of inventory){
 }
 assert(fs.statSync('dist/downloads/African_Corridors_Stage_19_Data.zip').size>0);
 console.log(roadIds.size+' road links and '+inventory.filter(p=>money[p.id].some(f=>f.comparable)).length+' cost comparisons checked.');
+
+// Participant identity, delivery follow-up and corridor comparison integrity.
+const {sparse} = JSON.parse(read('data/reference.json'));
+const counts = new Map([...sections].map(s=>[s,inventory.filter(p=>p.secs.includes(s)).length]));
+for(const [id,n] of counts) if(n<2)assert.equal(sparse[id]?.count,n,id+' coverage');
+for(const [id,o] of Object.entries(sparse))assert(counts.get(id)===o.count && o.count<2 && o.note,id+' review');
+for(const p of inventory){
+  const links=new Set(p.sources.map(s=>s[1]));
+  for(const a of p.attributions||[]){
+    assert.equal(a.id,p.id);
+    assert.deepEqual(p[a.role][a.index].slice(0,3),[a.name,a.origin,a.group],p.id+' attribution');
+    assert(a.reason && a.urls.length && a.urls.every(u=>links.has(u)),p.id+' origin sources');
+  }
+  assert.equal(p.originStatus==='Both roles identified',
+    ['fund','build'].every(role=>p[role].some(x=>x[1] !== 'Unconfirmed')),p.id+' paired origins');
+  for(const role of ['fund','build'])assert(p.affiliations[role].length,p.id+' host classification');
+  if(p.facility?.revised)assert(p.facility.urls.length && p.facility.urls.every(u=>links.has(u)),p.id+' place sources');
+  if(p.followup){
+    const a=p.followup;
+    assert(a.previousYear<=2023 && a.previousStage!=='Completed',p.id+' review scope');
+    assert(a.note && a.urls.every(u=>links.has(u)),p.id+' review evidence');
+    assert.deepEqual(p.events.at(-1).slice(0,2),[a.currentYear,a.currentStage],p.id+' latest milestone');
+    for(const ev of a.events)assert(p.events.some(e=>JSON.stringify(e)===JSON.stringify(ev)),p.id+' milestone');
+  }
+  assert(new Set(p.c).size===p.c.length && p.c.every(n=>corridors[n-1]?.i===n),p.id+' route membership');
+}
+const combined=inventory.filter(p=>p.c.includes(16)||p.c.includes(17));
+const shared=combined.filter(p=>p.c.includes(16)&&p.c.includes(17));
+assert.equal(combined.length+shared.length,[16,17].reduce((n,c)=>n+inventory.filter(p=>p.c.includes(c)).length,0));
+const download='downloads/African_Corridors_Stage_26_Data.zip';
+assert(read('app.js').includes(download) && fs.statSync('dist/'+download).size>0,'Missing current data pack');
+console.log(inventory.filter(p=>p.followup).length+' follow-ups, '+Object.keys(sparse).length+' sections and '+combined.length+' distinct Northern and Central investments checked.');
