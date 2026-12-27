@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Explore investment in infrastructure along African trade corridors from 2016 to 2026. Compare railways, highways, ports and border crossings by financier, contractor and year.">
+<title>African trade corridors · 2016–2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23244e46'/%3E%3Cpath stroke='white' stroke-width='3' fill='none' d='M7 25l5-12 9 6 4-13'/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/AtlasSans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css">
+<script defer src="vendor/leaflet.js"></script><script defer src="app.js"></script></head>
+<body><header class="masthead">
+<div class="brand"><h1>African trade corridors</h1><span>2016–2026</span><span class="brand-meta">Investment atlas</span></div>
+<div class="header-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/></svg><input id="search" type="search" placeholder="Search corridor, country or investor" autocomplete="off" aria-label="Search projects, corridors, countries and organisations"><div id="matches" hidden></div></div>
+<div class="header-credit">Mapping by Hugh Lamarque</div>
+<nav aria-label="Views"><button data-page="Map" class="active">Map</button><button data-page="Overview">Overview</button><button data-page="Analysis">Analysis</button><button data-page="Dataset">Dataset</button></nav>
+</header>
+<main id="stage" class="map-page">
+<div id="map" aria-label="Interactive map of African trade corridors"></div>
+<div id="status" class="map-status">Loading corridor network…</div>
+<button id="filters" class="mobile primary">Filters</button>
+<div id="pocket"></div><aside id="panel" class="sidebar" aria-label="Map controls"></aside>
+<section id="time" aria-label="Investment timeline"><button id="play" class="primary" aria-label="Play timeline"></button>
+<div class="time-copy"><b id="yearLabel">2016–2026</b><button class="link" id="period" title="Switch between cumulative and single year">Through year</button></div>
+<div class="track"><div id="hist"></div><div id="ticks"></div><input id="slider" aria-label="Year" type="range" min="2016" max="2026" step="1" value="2026"><div id="years"></div></div>
+<div class="endtime"><span id="milestones"></span><button id="today" title="Show the full period" class="link">All years</button></div></section>
+<div class="attribution"><button class="link" data-page="Methods">Sources &amp; method</button><span>Natural Earth · <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a></span></div>
+</main>
+<main id="page" hidden></main><div id="toast" role="status" hidden></div>
+</body></html>
