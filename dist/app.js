@@ -409,7 +409,7 @@ const reviewView=()=>reviewModes.includes(s.view);
 const role=()=>s.view==='fund'||s.view==='build'||reviewView();
 
 Object.assign(colours,{'Outside review':'#a2afaa','Added later':'#a2afaa','No return':'#a2afaa','Matched again':'#137863','New in Round 10':'#b46230','New in Round 11':'#126e5d','Corroborated':'#17725e','Stage revised':'#5159a4','Needs review':'#bc493e','Partial support':'#bd761e','Same source':'#907fa2','No new evidence':'#879997','Unresolved':'#7b8985'});
-Object.assign(views,{priority:'Missing evidence',borderEvidence:'Border operations',milestoneAge:'Last milestone · open records',financeOrigin:'Financier origin',worksOrigin:'Contractor origin',originStatus:'Origin coverage',fundGap:'Financier evidence',buildGap:'Contractor evidence',progressStatus:'Delivery follow-up',costBand:'Project cost · USD',quality:'Evidence status',recent:'Round 11 review',discovery:'Round 10 coverage',delivery:'Delivery check',proc:'Procurement check'});
+Object.assign(views,{priority:'Participant evidence',borderEvidence:'Border operations',milestoneAge:'Last milestone · open records',financeOrigin:'Financier origin',worksOrigin:'Contractor origin',originStatus:'Origin coverage',fundGap:'Financier evidence',buildGap:'Contractor evidence',progressStatus:'Delivery follow-up',costBand:'Project cost · USD',quality:'Evidence status',recent:'Round 11 review',discovery:'Round 10 coverage',delivery:'Delivery check',proc:'Procurement check'});
 function vals(p,v=s.view,group=s.group){return Object.hasOwn(hostModes,v)?p.affiliations[hostModes[v]]:(v==='rail'||v==='road')?[p.work]:reviewModes.includes(v)?[p[v]||'Outside review']:v==='type'?[p.type]:v==='stage'?[stage(p)]:p[v].length?uniq(p[v].map(f=>f[group])):['Unconfirmed']}
 function colour(k){const idx=fnames.indexOf(k);return colours[k]||(idx<pal.length?pal[Math.max(0,idx)]:'hsl('+Math.round(idx*137.51%360)+', '+(38+idx%5*6)+'%, '+(32+idx%3*7)+'%)')}
 function dots(p){const a=vals(p).map(colour);return a.length===1?a[0]:'conic-gradient('+a.map((c,i)=>c+' '+i*100/a.length+'% '+(i+1)*100/a.length+'%').join(',')+')'}
@@ -541,7 +541,7 @@ function railPanel(root,cs,regs,sc){
  const split=rows.some(t=>t.lines.length>1);
  const note=c?.code==='19'&&(!s.section||s.section==='19.1')?`<p class="rail-note">The archive has a gap near Polokwane. The ${link(['provincial railway record','https://www.ldtcs.gov.za/LPFDB/rail-infrastructure.html'])} documents the route. Its missing alignment is left open.</p>`:'';
  const summary=rows.length?`<div class="rail-count"><strong>${rows.length}</strong> ${rows.length===1?'mapped link':'mapped links'}${c?'':' · '+uniq(rows.map(t=>t.c.i)).length+' corridors'}</div>`:'<p class="rail-note">No historical line is mapped here. The archive is incomplete.</p>';
- const list=c?rows.map(t=>`<button class="rail-row" aria-pressed="${s.track===t.id}" data-track="${t.id}"><span>${esc(t.name)}${t.lines.length>1?'<small>Gap in archive</small>':''}</span>${svg('m9 6 6 6-6 6')}</button>`).join(''):
+ const list=c?rows.map(t=>`<button class="rail-row" aria-pressed="${s.track===t.id}" data-track="${t.id}"><span>${esc(t.name)}${t.lines.length>1?'<small>Partial archive trace</small>':''}</span>${svg('m9 6 6 6-6 6')}</button>`).join(''):
  cs.filter(r=>railLinks(r).length).map(r=>`<button class="rail-row" data-rail-route="${r.i}"><span>${esc(r.name)}</span><b>${railLinks(r).length}</b></button>`).join('');
  root.innerHTML=`<div class="panel-heading"><h2>Historic railways</h2><button class="link" data-act="exitRail">Exit</button>${mobileClose}</div>
  <div class="scroll rail-scroll">
@@ -757,7 +757,7 @@ function panel(){
  (role()&&!reviewView()?'<p class="hint">Split colours show shared roles. Counts can overlap.</p>':'')+
  (shown.length||(s.section&&!profileRecords(c,s.section).length)?'':'<p class="hint">No records match these filters. <button data-act="reset" class="link">Show all</button></p>')+
  '</div><div class="section"><div class="row"><label class="check"><input type="checkbox" data-field="base" '+(s.base?'checked':'')+'>Pre-2016 network</label><label class="check"><input type="checkbox" data-field="labels" '+(s.labels?'checked':'')+'>Labels</label></div>'+
- (railwayView()?(s.base?'<p class="hint">Grey lines show selected '+(roadView()?'roads':'railways')+' from the 2013 archive. Operation is unverified.</p>':''):s.base?'<div class="basekey"><span><i></i>Road</span><span><i class="rail"></i>Railway</span><span><i class="port"></i>Seaport</span></div><p class="hint">Selected links from the 2013 archive. Gaps remain.</p>':'')+
+ (railwayView()?(s.base?'<p class="hint">Grey lines show selected '+(roadView()?'roads':'railways')+' from the 2013 archive. Operation is unverified.</p>':''):s.base?'<div class="basekey"><span><i></i>Road</span><span><i class="rail"></i>Railway</span><span><i class="port"></i>Seaport</span></div><p class="hint">Selected links from the 2013 archive.</p>':'')+
  '</div>'+
 (!railwayView()?'<div class="explore-works"><button data-act="railInvestments">Railway change</button><button data-act="roads">Road change</button></div>':roadView()&&c?roadIndex(c):'')+
 (s.route?'<button class="link rail-open" data-act="archive">Explore historic railways '+svg('M4 12h16m-6-6 6 6-6 6')+'</button>'+sections(c)+'<div class="section"><h3>Along the corridor</h3>'+shown.map(p=>'<button class="projectRow" data-id="'+p.id+'">'+esc(p.name)+'<small>'+stageSummary(p)+'</small></button>').join('')+'</div>':'')+'</div>'+
@@ -789,8 +789,7 @@ function update(refit=false){
  if(selected&&!shown.includes(project(selected)))selected='';
  if(spot.length)spot=spot.filter(id=>shown.includes(project(id)));
  const n=corridors().length,title=s.route?[rte(s.route).name,sectionFor(rte(s.route),s.section)?.[1]].filter(Boolean).join(' · '):s.region+' · '+n+' corridors';
- const gap=s.section&&!profileRecords(rte(s.route),s.section).length;
- $('status').innerHTML='<strong>'+esc(railwayView()&&!s.route&&s.region==='Africa'?changeTitle()+' · '+s.year:title)+'</strong><span>'+(gap?'Evidence gap · 2016–2026':countOf(shown.length,'investment')+' · '+rng())+'</span>';
+ $('status').innerHTML='<strong>'+esc(railwayView()&&!s.route&&s.region==='Africa'?changeTitle()+' · '+s.year:title)+'</strong><span>'+countOf(shown.length,'investment')+' · '+rng()+'</span>';
  if(railwayView()&&!s.archive){
   const n=shown.filter(thisYear).length;
   $('status').innerHTML='<strong>'+esc(s.route?rte(s.route).name:s.region==='Africa'?changeTitle():s.region)+' · '+s.year+'</strong><span>'+countOf(n,'project')+' · '+countOf(shown.reduce((a,p)=>a+p.events.filter(e=>e[0]===s.year).length,0),'milestone')+'</span>';
@@ -900,7 +899,7 @@ const journeyAxes=[
  ['Isaka–Lusahunga','Road towards Rusumo','7E07 6E42',[],[],'Continue by road in this comparison. The register includes no completed railway to Kigali.'],
  ['Rusumo crossing','Tanzania / Rwanda','4E31',[],[],'The Tanzanian road project approaches the border. The record covers the road approach only.'],
  ['Rusumo–Kayonza','Rwanda approach','4E22 10E16',[],[8],'The Rwanda road continues inland to Kayonza. The branch towards Kagitumba heads north.'],
- ['Kayonza–Kigali','Gap in the atlas','',[],[],'Rwanda lists the road via Rwamagana. The atlas has no matching 2013 trace or separate investment for this stretch.'],
+ ['Kayonza–Kigali','No matching record','',[],[],'Rwanda lists the road via Rwamagana. The atlas has no matching 2013 trace or separate investment for this stretch.'],
  ['Kigali','Shared logistics hub','6E14 6E15 6E16 7E04',[],[],'The first three logistics investments also belong to the Northern Corridor.']
  ]
 ];
@@ -969,7 +968,7 @@ function journeyKind(p){
  if(wider(p))return 'wide';
  return 'point'
 }
-const journeyKinds={line:'Matched route',ends:'Endpoints',wide:'Indicative / wider',point:'Reference point',gap:'Gap',old:'2013 network'};
+const journeyKinds={line:'Matched route',ends:'Endpoints',wide:'Indicative / wider',point:'Reference point',gap:'No match',old:'2013 network'};
 const journeyKey=k=>'<i aria-hidden="true" class="jy-sign jy-'+k+'"></i>';
 function journeyStrip(i){
  const c=rte(pairRoutes()[i]),list=journeyRows(i);
@@ -995,7 +994,7 @@ function journeyPage(){
  <div class="jy-key">${(jy.before?['old','gap']:['line','ends','wide','point','gap']).map(k=>'<span>'+journeyKey(k)+journeyKinds[k]+'</span>').join('')}<span>${jy.before?'Historical links only. Services are unverified.':jy.tab==='review'?'15 distinct projects. Both columns include Huye–Kitabi.':'Symbols describe the selected work in each row.'}</span></div>
  <div class="jy-grid">${journeyStrip(0)}${journeyStrip(1)}<aside id="jyInfo" aria-label="Selected section"></aside></div>
  <dialog id="jyDialog" aria-label="Section evidence"></dialog>
- <p class="jy-end">The order is schematic. Sections may overlap. Gaps indicate missing atlas evidence. The comparison includes all branches and counts shared investments once. ${jy.tab==='review'?'A verified route matches an existing named link. Partial verification can establish intermediate places without establishing a line.':''}</p></article>`;
+ <p class="jy-end">The order is schematic. Sections may overlap. An unmatched section has no corresponding record in this view. The comparison includes all branches and counts shared investments once. ${jy.tab==='review'?'A verified route matches an existing named link. Partial verification can establish intermediate places without establishing a line.':''}</p></article>`;
  $('jyThrough').onchange=e=>{jy.year=+e.target.value;journeyPage();journeyHash();$('jyThrough').focus({preventScroll:true})};
  $('jyQuiet').onchange=e=>{jy.quiet=e.target.checked;if(jy.quiet)journeyDraw()};
  journeyDetail(false)
@@ -1206,13 +1205,14 @@ function coverage(c){
 }
 function sectionControls(c){
  const secs=coverage(c),sec=secs.find(x=>x.id===s.section);
- return field('Section','section',[['','Whole corridor'],...secs.map(x=>[x.id,x.area+(x.n?'':' · Evidence gap')])])+
+ return field('Section','section',[['','Whole corridor'],...secs.map(x=>[x.id,x.area])])+
  `<div class="profile-access"><button class="link" data-profile="${c.i}" data-sec="${esc(s.section)}">Corridor profile ${svg('M4 12h16m-6-6 6 6-6 6')}</button>${link(['Corridor source',c.src[1]])}</div>`+
- (sec&&!sec.n?'<p class="gap-text">Evidence gap · No qualifying record in 2016–2026. The map shows the wider corridor.</p>':'')
+ (sec&&!sec.n?'<p class="hint">The map shows the wider corridor.</p>':'')
 }
 // Coverage counts unique investments by corridor section across the full window.
 // A filtered view with zero matches cannot remove the underlying evidence.
-let coverageTab='open';
+const initialCoverage='added';
+let coverageTab=initialCoverage;
 const checkedSection=id=>geo.review.sectionReview.find(row=>row.id===id);
 function sectionIndex(){
  const assigned=new Map();
@@ -1229,10 +1229,10 @@ function reviewSources81(r){
  return '<div class="refs81">'+r.urls.map((u,i)=>link([r.labels[i],u])).join('')+'</div>'
 }
 function status81(r){
- return '<strong class="status81 '+(r.added?'found81':'')+'">'+esc(r.result)+'</strong>'
+ return r.added?'<strong class="status81">'+esc(r.result)+'</strong>':''
 }
 function reviewText81(r){
- return '<p>'+esc(r.note)+'</p><p><b>'+(r.added?'Scope':'What would close the gap')+'</b> · '+esc(r.next)+'</p>'+reviewSources81(r)
+ return '<p>'+esc(r.note)+'</p><p><b>'+(r.added?'Scope':'Next check')+'</b> · '+esc(r.next)+'</p>'+reviewSources81(r)
 }
 function exportSections81(){
  const rows=sectionIndex().map(({c,id,area,note,leads,ids,n,r})=>{
@@ -1243,7 +1243,7 @@ function exportSections81(){
 }
 function sectionBoard81(){
  const data=sectionIndex(),empty=data.filter(z=>!z.n),one=data.filter(z=>z.n===1),found=data.filter(z=>z.r?.added);
- const choices=[['open','Open gaps',empty],['added','New coverage',found],['single','One record',one],['all','All sections',data]];
+ const choices=[['added','New coverage',found],['all','All sections',data],['single','One record',one],['open','No records',empty]];
  const tabs=choices.map(([key,label,rows])=>'<button data-coverage="'+key+'" aria-pressed="'+(coverageTab===key)+'">'+label+' <b>'+rows.length+'</b></button>').join('');
  const rows=choices.find(([k])=>k===coverageTab)[2],full=coverageTab==='all';
  const detail=({c,id,area,r,n,ids,note})=>{
@@ -1256,7 +1256,7 @@ function sectionBoard81(){
   return '<article><div>'+status81(r)+'<small>'+esc(area)+' · '+esc(id)+'</small></div><h4>'+esc(r.title)+'</h4>'+title+reviewText81(r)+
     (r.added?'<button class="quiet" data-insight="'+r.added+'">View investment on map</button>':'')+'</article>'
  };
- const hint=coverageTab==='added'?'First records for previously empty sections. Each covers a specific site or approach.':coverageTab==='single'?'These sections include the newly covered ones. A single record gives only a partial picture.':full?'Select a section to see the records and leads behind its count.':'These sections still lack a dated investment that meets the inclusion criteria.';
+ const hint=coverageTab==='added'?'First records for previously empty sections. Each covers a specific site or approach.':coverageTab==='single'?'These sections include the newly covered ones. A single record gives only a partial picture.':full?'Select a section to see the records and leads behind its count.':'The notes explain which dates still need confirmation.';
  const list=coverageTab==='single'||full?'ul':'div';
  return '<section id="coverage81" aria-label="Corridor section evidence"><header><div><h3>Section coverage</h3><span>All corridors · 2016–2026 · Independent of the filters above</span></div><button data-act="coverageCSV">All sections CSV</button></header>'+
  '<div class="track81" aria-hidden="true"><i style="flex:'+(data.length-one.length-empty.length)+'"></i><i style="flex:'+one.length+'"></i><i style="flex:'+empty.length+'"></i></div>'+
@@ -1272,7 +1272,7 @@ function switchCoverage81(tab){
 function sectionNotes(x){
  const r=checkedSection(x.id);
 
- return `<details class="section-notes"><summary>${esc(x.area)} · ${x.n?x.n+' recorded':'Evidence gap'}${x.leads.length?' · '+x.leads.length+' open':''}</summary>
+ return `<details class="section-notes"><summary>${esc(x.area)} · ${countOf(x.n,'investment')}${x.leads.length?' · '+countOf(x.leads.length,'lead'):''}</summary>
  ${r?`<div class="review81">${status81(r)}${reviewText81(r)}</div>`:`<p class="hint">${esc(x.note)}</p>${sparseReview(x.id)}`}${x.leads.map(([name,reason,urls])=>`<div class="lead"><b>${esc(name)}</b><p>${esc(reason)}</p>${urls.map(link).join(' ')}</div>`).join('')}</details>`
 }
 function sections(c){
@@ -1281,17 +1281,16 @@ function sections(c){
 
 function overview(){
  const entries=geo.corridors.map(c=>({c,secs:coverage(c),n:profileRecords(c).length}));
- const gaps=entries.flatMap(({c,secs})=>secs.filter(x=>!x.n).map(x=>({c,...x})));
+ const represented=entries.reduce((a,e)=>a+e.secs.filter(x=>x.n).length,0);
  const total=entries.reduce((a,e)=>a+e.secs.length,0);
  $('page').innerHTML=`<div class="pagetop"><div><h2>Corridor profiles</h2><p>Explore investment by section and year, or open a corridor on the map.</p></div><div class="action"><button data-routes="0">Compare corridors</button><button data-page="Methods">Sources &amp; method</button><button data-page="Map" class="primary">Return to map</button></div></div>`+
  stats([[entries.length,'Trade corridors'],[all.length,'Investments'],[all.filter(p=>p.type==='Railway').length,'Rail investments'],[geo.ports.length,'Reference seaports'],[new Set(all.flatMap(p=>p.sources.map(s=>s[1]))).size,'Source links']])+
- ` ${links40()} <div class="reach81"><div><b>${total-gaps.length} of ${total} sections have records</b><span>${countOf(gaps.length,'open gap')}</span>
- ${gaps.map(({c,id,area})=>`<button class="link" data-profile="${c.i}" data-sec="${esc(id)}">${esc(area)} · ${esc(c.name)}</button>`).join('')}</div>
+ ` ${links40()} <div class="reach81"><b>${represented} of ${total} sections have records</b>
  <a href="#evidence">Explore section coverage →</a></div>
  <p class="index-note">2016–2026 · Investments that serve several corridors appear in each profile and count once in the atlas total.</p>
  <div class="overview">${uniq(entries.map(e=>e.c.region)).map(r=>`<div class="section"><h3>${esc(r)}</h3>${entries.filter(e=>e.c.region===r).map(({c,n,secs})=>`<div class="route"><small>${esc(c.code)}</small><div>
  <button class="link" data-profile="${c.i}">${esc(c.name)}</button>
- <small>${countOf(n,'investment')} · ${countOf(secs.length,'section')}${secs.some(x=>!x.n)?' · <b class="gap-text">Evidence gap</b>':''}</small></div>
+ <small>${countOf(n,'investment')} · ${countOf(secs.length,'section')}</small></div>
  <button class="quiet" data-route="${c.i}" aria-label="Map ${esc(c.name)}">Map</button></div>`).join('')}</div>`).join('')}</div>`
 }
 
@@ -1371,10 +1370,10 @@ function profile(){
  .sort((a,b)=>(profileYear?0:b.events.at(-1)[0]-a.events.at(-1)[0])||a.name.localeCompare(b.name));
  const milestones=visible.reduce((sum,p)=>sum+p.events.filter(e=>!profileYear||profileYear===e[0]).length,0);
  const review=sec?[sec]:secs,leads=review.reduce((sum,x)=>sum+x.leads.length,0);
- const sectionButton=(id,name,n)=>`<button data-section="${esc(id)}" aria-pressed="${id===profileSection}"><span>${esc(name)}</span><b>${n||'Evidence gap'}</b></button>`;
+ const sectionButton=(id,name,n)=>`<button data-section="${esc(id)}" aria-pressed="${id===profileSection}"><span>${esc(name)}</span><b>${n}</b></button>`;
  const title=sec?sec.area:'Whole corridor';
  const gap=sec&&!sec.n;
- const note=gap?'No investment could be dated to 2016–2026 on this section with the available evidence.':'No investment has a recorded milestone here in '+profileYear+'.';
+ const note=gap?'The available sources do not establish a qualifying investment date for this section in 2016–2026.':'No investment has a recorded milestone here in '+profileYear+'.';
  $('page').innerHTML=`<article class="profile">
  <div class="profile-head"><div><div class="trail"><button class="link" data-page="Overview">${svg('M20 12H4m6-6-6 6 6 6')} All corridors</button><span>${esc(c.region)} · ${esc(c.code)}</span></div>
  <h2 tabindex="-1">${esc(c.name)}</h2></div>
@@ -1382,7 +1381,7 @@ function profile(){
  <div class="profile-layout"><div class="section-nav">
  <div class="profile-subhead"><h3>Sections</h3><span>2016–2026</span></div>
  <div class="section-choices">${sectionButton('','Whole corridor',full.length)}${secs.map(x=>sectionButton(x.id,x.area,x.n)).join('')}</div>
- <div class="compact-choices">${select('profileArea',[['','Whole corridor · '+full.length],...secs.map(x=>[x.id,x.area+' · '+(x.n||'Evidence gap')])],profileSection,'Profile section')}</div>
+ <div class="compact-choices">${select('profileArea',[['','Whole corridor · '+full.length],...secs.map(x=>[x.id,x.area+' · '+x.n])],profileSection,'Profile section')}</div>
  <p class="chart-caption">Investments spanning sections count once in each section and once in the corridor total.</p></div>
  <aside class="profile-evidence">
  <button class="locator" aria-label="Open ${esc(c.name)} on map" data-act="mapProfile"><canvas id="locator" aria-hidden="true"></canvas></button>
@@ -1399,7 +1398,7 @@ function profile(){
  ${visible.length?`<div class="profile-mix">${types.map(t=>[t,visible.filter(p=>p.type===t).length]).filter(([,n])=>n).map(([t,n])=>`<span>${symbol(t)} ${t} <b>${n}</b></span>`).join('')}</div>
  <div class="finance-note">${visible.filter(p=>p.fund.length).length} with a named financier · ${visible.filter(p=>p.build.length).length} with a named contractor · ${visible.filter(p=>p.money.length).length} with a reported amount</div>
  <p class="chart-caption">Open an investment for ${profileYear?'that year’s milestones, ':''}finance, contractors and sources. ${profileYear?'Financial details cover the full project.':''}</p>
- ${visible.map(profileEntry).join('')}`:`<div class="no-profile-rows"><h3>${gap?'Evidence gap':'No recorded milestone'}</h3><p>${note}</p>
+ ${visible.map(profileEntry).join('')}`:`<div class="no-profile-rows">${gap?'':'<h3>No recorded milestone</h3>'}<p>${note}</p>
  ${gap?`<div class="review81">${status81(checkedSection(sec.id))}${reviewText81(checkedSection(sec.id))}</div><button data-section="">See whole corridor</button> <a class="link" href="#evidence">Section coverage</a>`:'<button data-period="0">Show all years</button>'}</div>`}</section></div></div></article>`;
  drawLocator(c,visible);
  if(gap){
@@ -1718,7 +1717,7 @@ function priorities50(rows){
  const narrow=lab.labQueue?open.filter(p=>p.priority===lab.labQueue):open;
  return `<details class="queue50" ${lab.labQueue?'open':''}><summary>What is still missing? · ${open.length} investments</summary><p>Each record appears in one group. An unresolved origin means the organisation has a name but lacks a documented home country. Direct public works and outstanding tenders remain visible.</p>
  <div class="queueChoices50">${series.map(([k,a])=>`<button data-action50="queue" data-value="${esc(k)}" aria-pressed="${lab.labQueue===k}">${tag(k)}${esc(k)} <b>${a.length}</b></button>`).join('')}</div>
- <div class="tools40"><b>${esc(lab.labQueue||'All outstanding records')} · ${narrow.length}</b><div>${listButton(narrow,'Map group','priority','quiet')}<button data-action50="queueCsv">Download gaps</button></div></div>
+ <div class="tools40"><b>${esc(lab.labQueue||'All outstanding records')} · ${narrow.length}</b><div>${listButton(narrow,'Map group','priority','quiet')}<button data-action50="queueCsv">Download CSV</button></div></div>
  ${lab.labQueue?narrow.map(p=>`<div class="case50">${linkedProject40(p)}<p>${esc(audit50(p)?.note||p.extraEvidence?.note||'See the linked record for evidence.')}</p></div>`).join(''):''}</details>`
 }
 function export50(name,data){
@@ -2232,7 +2231,7 @@ function quick80(term){
 const deepViews40={'#evidence':'Evidence','#railways':'Railways','#crossings':'Crossings','#dates':'Dates','#costs':'Costs','#origins':'Origins'};
 function deepLink40(){
  const tab=deepViews40[location.hash];if(!tab)return false;
- if(tab==='Evidence')coverageTab='open';
+ if(tab==='Evidence')coverageTab=initialCoverage;
  page='Analysis';lens=tab;useSelection=false;lab={};compareBy=defaults.group;show('Analysis');return true
 }
 function links40(){
@@ -2380,7 +2379,7 @@ function bind(){
   if(d.locate){mapProfile(d.locate);return}
   if(d.act==='mapProfile'){mapProfile();return}
   if(d.act==='copyProfile'){save();return}
-  if(d.lens){if(d.lens==='Evidence')coverageTab='open';if(d.lens!==lens){for(const k of Object.keys(bind80))if(k.endsWith('80'))delete lab[k];if(d.lens==='Corridors'){if(lab.labRoute)compareRoutes=[+lab.labRoute,compareRoutes.find(n=>n!==+lab.labRoute)];delete lab.labRoute;compareThrough=useSelection?s.year:2026}delete lab.labFund;delete lab.labBuild;delete lab.labCurrency;delete lab.labPost;delete lab.labOp;delete lab.labLast;delete lab.labRail;delete lab.labForm;delete lab.labTick;delete lab.labWork50;delete lab.labQueue;if(d.lens==="Railways")delete lab.labKind}lens=d.lens;analysis();$('page').querySelector('[data-lens="'+lens+'"]').focus({preventScroll:true});return}
+  if(d.lens){if(d.lens==='Evidence')coverageTab=initialCoverage;if(d.lens!==lens){for(const k of Object.keys(bind80))if(k.endsWith('80'))delete lab[k];if(d.lens==='Corridors'){if(lab.labRoute)compareRoutes=[+lab.labRoute,compareRoutes.find(n=>n!==+lab.labRoute)];delete lab.labRoute;compareThrough=useSelection?s.year:2026}delete lab.labFund;delete lab.labBuild;delete lab.labCurrency;delete lab.labPost;delete lab.labOp;delete lab.labLast;delete lab.labRail;delete lab.labForm;delete lab.labTick;delete lab.labWork50;delete lab.labQueue;if(d.lens==="Railways")delete lab.labKind}lens=d.lens;analysis();$('page').querySelector('[data-lens="'+lens+'"]').focus({preventScroll:true});return}
   if(d.set){mapSet(sets[Number(d.set)],d.colour);return}
   if(d.insight){openProject(d.insight,true);return}
   if(d.act==='clearLab'){lab={};compareThrough=useSelection?s.year:2026;analysis();return}

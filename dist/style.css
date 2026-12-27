@@ -322,17 +322,10 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
 .profile-access a,.profile-access button.link{font-size:13px}
 .profile-access svg,.trail svg{width:15px;height:15px}
 .profile-access.browse{margin:4px 0 -4px 73px}
-.gap-index{padding:14px 18px;font-size:15px;background:white;border-radius:9px;border:1px solid var(--line);margin-bottom:13px}
-.gap-index summary{color:var(--ink);font-weight:600}
-.gap-index summary span{display:inline-block;font-size:14px;margin-left:10px;color:#885519}
-.gap-index button{font-size:14px;margin:2px 6px 4px 0;text-align:left}
-#page .gap-index p{margin:10px 0}
 #page p.index-note{font-size:14px;margin:0}
 .route div .link{font-weight:620;font-size:16px;line-height:1.28}
 .route .quiet{padding:4px 13px;min-height:32px;color:var(--teal)}
 .route>small{min-width:31px}
-.gap-text,.route b.gap-text{color:#855414;font-size:14px}
-.sidebar p.gap-text{line-height:1.38;margin:6px 0 0}
 .profile{max-width:1210px;margin:auto;overflow-wrap:anywhere;--faint:#e4eae6}
 .profile-head{margin:0 0 19px;gap:14px}
 .profile-head>div:first-child{min-width:0;flex:1 1 415px}
@@ -400,8 +393,8 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
 .entry-body dd{margin:0}
 .entry-body dt{color:#48635a;font-weight:600}
 .entry-body a{display:inline-block;margin:0 6px 6px 0}
-.no-profile-rows{padding:20px 24px;background:#fbf5eb;border-left:3px solid #a87b40}
-#page .no-profile-rows h3{color:#81531a;margin:0 0 8px}
+.no-profile-rows{padding:20px 24px;background:#f5f8f7}
+#page .no-profile-rows h3{color:var(--ink);margin:0 0 8px}
 .no-profile-rows h4{margin:16px 0 4px}
 @keyframes open-profile{from{transform:translateY(3px);opacity:.5}to{transform:none;opacity:1}}
 @media(max-width:1080px){
@@ -432,10 +425,7 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
  .entry-body{padding:7px 10px}
  .entry-body dl{display:block}
  .entry-body dd{margin:2px 0 9px}
- .gap-index{padding:12px 14px}
- .gap-index summary span{display:block;margin:4px 0 0 19px}
  .route>small{display:none}
- .gap-index button{width:100%}
 }
 @media(max-width:540px){.bar-year span{display:none}.profile-bars{gap:1px}.profile-bars button{font-size:13px}}
 @media(max-width:380px){.profile-head .action button{padding-inline:7px}.profile-legend{column-gap:8px}.profile .profile-legend span{gap:4px}.milestones{padding:9px}.profile-legend span{font-size:12px}#page .profile h3{font-size:18px}}
@@ -1079,10 +1069,10 @@ button.train50{text-align:left;display:flex;flex-direction:column;align-items:fl
 #coverage81{margin:18px 0 24px;padding:20px 22px 15px;border:1px solid var(--line);border-radius:14px;background:white}
 #coverage81 header,#coverage81 li,#coverage81 article>div:first-child,.reach81{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #page #coverage81 h3{margin:0 0 3px;font-size:21px}
-#coverage81 header span,#coverage81 footer,#coverage81 small,.reach81 span{font-size:14px;color:var(--muted)}
+#coverage81 header span,#coverage81 footer,#coverage81 small{font-size:14px;color:var(--muted)}
 #coverage81 footer{padding-top:14px;margin-top:12px;border-top:1px solid var(--line);line-height:1.55}
 .track81{height:5px;border-radius:4px;overflow:hidden;display:flex;margin:14px 0 17px;background:#d7e4df;gap:2px}
-.track81 i{background:#216955}.track81 i:nth-child(2){background:#95b9ac}.track81 i:last-child{background:#a46825}
+.track81 i{background:#216955}.track81 i:nth-child(2){background:#95b9ac}.track81 i:last-child{background:#d7e4df}
 .tabs81,.refs81{display:flex;flex-wrap:wrap;gap:6px}
 .tabs81 button{background:#f3f7f5;border:1px solid transparent;color:#324d46;padding:9px 13px;border-radius:7px;min-height:37px}
 .tabs81 button b{margin-left:5px;font-weight:550}
@@ -1094,10 +1084,9 @@ button.train50{text-align:left;display:flex;flex-direction:column;align-items:fl
 .list81 article{display:flex;flex-direction:column;align-items:flex-start;padding:15px 17px 16px;min-width:0;background:#f7f9f8;border:1px solid #e1ebe7;border-radius:10px;break-inside:avoid}
 #coverage81 article>div:first-child{width:100%;flex-wrap:wrap;gap:6px}
 #coverage81 article h4{font-size:19px;letter-spacing:-.02em;margin:12px 0 3px}
-#coverage81 .link,.reach81 .link{font-weight:600;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.4}
+#coverage81 .link{font-weight:600;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.4}
 #page #coverage81 article p+p{margin:0 0 15px;color:#425853;font-size:14px}
-.status81{display:inline-block;font-size:13px;padding:4px 8px;border-radius:5px;background:#f7ecda;color:#7a4918;font-weight:650}
-.status81.found81{background:#dfefe8;color:#175843}
+.status81{display:inline-block;font-size:13px;padding:4px 8px;border-radius:5px;background:#dfefe8;color:#175843;font-weight:650}
 .refs81{column-gap:13px;row-gap:5px;line-height:1.45;margin:8px 0;font-size:13px}
 .refs81 a,.reach81 a,#coverage81 footer a{color:#176655;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#afc8c0}
 .list81 article .refs81{margin:auto 0 0}
@@ -1107,9 +1096,7 @@ button.train50{text-align:left;display:flex;flex-direction:column;align-items:fl
 #coverage81 li span{color:var(--muted);font-size:14px;white-space:nowrap}
 ul.list81{row-gap:0;column-gap:32px}
 .reach81{border:1px solid var(--line);background:#fff;margin:3px 0 12px;border-radius:10px;padding:13px 16px;flex-wrap:wrap}
-.reach81>div{display:flex;align-items:baseline;gap:8px 13px;flex-wrap:wrap}
 .reach81 a{font-size:14px}
-#page .reach81 .link{font-weight:550;font-size:14px}
 .review81{margin-top:10px;line-height:1.5}
 #page .review81 .refs81{margin:8px 0 16px}
 #page .section-notes .review81 p{font-size:14px}
@@ -1119,6 +1106,6 @@ ul.list81{row-gap:0;column-gap:32px}
  .tabs81,.list81{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .tabs81 button{white-space:normal;padding:7px 2px;font-size:13px;min-height:40px}
  .list81{grid-template-columns:1fr}.list81 article{padding:12px}.reach81{align-items:flex-start;flex-direction:column}
- #coverage81 article h4{font-size:18px}.reach81>div{flex-direction:column}
+ #coverage81 article h4{font-size:18px}
 }
 @media print{#coverage81 header button,.list81 article button.quiet{display:none}.tabs81 button[aria-pressed=false]{display:none}.list81,.list81.added{display:block}.list81 article{margin-top:10px}}

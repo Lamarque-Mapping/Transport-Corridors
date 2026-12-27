@@ -3,6 +3,9 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const read = file => fs.readFileSync('dist/' + file, 'utf8');
+for (const file of ['index.html','app.js']) {
+  assert.doesNotMatch(read(file), /\b(?:evidence|open)\s+gaps?\b/i, 'Keep section labels neutral in ' + file);
+}
 const inventory = JSON.parse(read('data/investments.json'));
 const { corridors } = JSON.parse(read('data/reference.json'));
 const world = JSON.parse(read('assets/world.json'));
