@@ -30,3 +30,35 @@ for (const [,file] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
   assert.ok(!file.startsWith('/') && fs.existsSync('dist/' + file), 'Missing relative asset ' + file);
 }
 console.log(inventory.length + ' records across ' + corridors.length + ' corridors checked.');
+
+// Preserve traceability across the map, the cost comparison and GIS export.
+const {money,review,rates}=JSON.parse(read('data/reference.json'));
+const roadIds=new Set(corridors.flatMap(c=>c.roadKey.map(row=>row[0])));
+const sections=new Set(corridors.flatMap(c=>c.secs.map(row=>row[0])));
+const represented=new Set(inventory.flatMap(p=>p.secs));
+const empty=[...sections].filter(s=>!represented.has(s));
+assert.deepEqual(empty.sort(),Object.keys(review.sections).sort(),'Update the review when a section is filled');
+assert.deepEqual([...ids].sort(),Object.keys(money).sort());
+for(const c of corridors)for(const [id,,parts,secs] of c.roadKey){
+  assert(parts.every(n=>c.roads[n]?.length>=2)&&secs.every(s=>sections.has(s)),id);
+}
+for(const p of inventory){
+  const key=p.road||p.rail||p.facility;
+  assert.ok(key?.form && key.location,p.id+' location');
+  if(['Highway','Bridge'].includes(p.type))assert(p.road?.tags.length,p.id);
+  if(p.type==='Railway')assert(p.rail?.tags.length,p.id);
+  assert((p.road?.links||[]).every(k=>roadIds.has(k)),p.id+' alignment');
+  const links=new Set(p.sources.map(s=>s[1]));
+  // Historic rail locations have their own source register, separate from works evidence.
+  for(const u of p.rail?.places||[])assert(["http:","https:"].includes(new URL(u).protocol),p.id+" location source");
+  for(const u of [...key.refs||[],...p.road?.places||[],...p.audit?.urls||[]])assert(links.has(u),p.id+' citation '+u);
+  const a=money[p.id];
+  assert(a.filter(f=>f.comparable).length<=1,p.id+' overlapping values');
+  assert.equal(new Set(a.map(f=>f.field)).size,p.money.length,p.id);
+  for(const f of a){
+    assert.equal(f.text,p.money[f.field],p.id+' original amount');
+    if(f.comparable)assert(f.kind==='Project cost'&&Math.abs(f.usd-f.value*rates.rates.USD/rates.rates[f.currency])<0.011,p.id+' exchange rate');
+  }
+}
+assert(fs.statSync('dist/downloads/African_Corridors_Stage_19_Data.zip').size>0);
+console.log(roadIds.size+' road links and '+inventory.filter(p=>money[p.id].some(f=>f.comparable)).length+' cost comparisons checked.');
