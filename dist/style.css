@@ -894,3 +894,47 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
  .crossing40>header>div{flex:1;min-width:0;overflow-wrap:anywhere}
 }
 @media print{.crossing40,.reviewgrid40 article{break-inside:avoid}.tools40,.links40,.head40{display:none}}
+
+
+.compare50,.editions50,.actions50,.key50,.totals50,.bar50,.queueChoices50{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.compare50{color:#204f47;border-top:1px solid var(--line);margin-top:10px;padding:9px 0 0;gap:4px}
+.compare50 span{margin-right:auto;font-size:14px;font-weight:650}
+.compare50 button,.editions50 button,.actions50 button,.queueChoices50 button{min-height:34px;padding:6px 11px;font-size:14px;line-height:1.2}
+.compare50 button{color:#1b594b;background:#eff6f3;border-color:#cddfd8}
+.compare50 button:hover{background:#dceee7}
+.compare-area .compare50{border:0;margin:0 0 12px;justify-content:flex-start}.compare-area .compare50 span{margin-right:8px}
+.editions50{margin-bottom:15px}.editions50 a{font-size:14px;margin-left:10px}
+.editions50 button[aria-pressed=true],.queueChoices50 button[aria-pressed=true]{color:white;background:#225749;border-color:#225749}
+.tools40 .actions50{display:flex}
+.rec50{display:block;font-size:14px;margin-top:8px}
+.earlier50{margin-top:12px}.earlier50 summary,.arch50 summary{cursor:pointer;color:#196454;font-weight:620;font-size:14px}
+.queueChoices50{gap:7px}.queueChoices50 button{display:inline-flex;align-items:center;gap:3px}.queueChoices50 b{margin-left:7px}
+.case50{padding:10px 0;border-top:1px solid var(--line)}
+#page .origin-gaps .case50 p{margin:4px 0;font-size:14px}
+.bar50{justify-content:space-between;margin:15px 0}.bar50 .editions50{margin:0}.bar50 select{width:auto;max-width:100%}
+.board50{display:grid;grid-template-columns: minmax(0, .88fr) minmax(0,1.12fr);overflow:hidden;background:white;border-radius:12px;border:1px solid #d2e0db}
+.canvas50{position:relative;background:#e4eeec;min-height:418px;align-self:start;display:flex;flex-direction:column;justify-content:center;height:100%}
+#railMap50{width:100%;height:390px;display:block}
+.key50,.totals50{font-size:14px;line-height:1.4;padding:9px 12px;justify-content:center;color:#284f44;gap:4px 6px}.key50{background:#f5faf8;border-top:1px solid #d7e5df}.key50 i{margin:0 0 0 6px}.key50 span{margin-left:7px}
+.chart50{padding:23px 26px;min-width:0}.chart50 .bar50{margin-top:0}.chart50 h3{margin:0!important}.chart50 h3 span{color:#586b65;font-size:.92em;font-weight:500}
+.timetrack50{display:grid;gap:4px;grid-template-columns:repeat(var(--years),minmax(0,1fr));align-items:end;border-bottom:1px solid #d9e7e1;padding-bottom:7px}
+.timetrack50 button{padding:5px 0;border:0;display:flex;justify-content:flex-end;align-items:center;flex-direction:column;gap:5px;color:#425c55;min-width:0;min-height:145px;font-size:14px;border-radius:5px;background:#fff}
+.timetrack50 button span{width:65%;max-width:37px;background:#9cc1b4;border-radius:4px 4px 0 0;min-height:1px}
+.timetrack50 button:hover,.timetrack50 button[aria-pressed=true]{background:#edf5f2;color:#144d3e}
+.timetrack50 button:hover span,.timetrack50 button[aria-pressed=true] span{background:#156352}
+.timetrack50 small{font-size:12px;font-weight:500}.stages50{display:flex;height:9px;border-radius:3px;overflow:hidden;background:#eee}.totals50{justify-content:space-between;padding:8px 0;gap:5px}
+.arch50{border-top:1px solid var(--line);padding-top:12px;margin:9px 0 0}
+#page .chart50 p{font-size:14px;line-height:1.4;margin:12px 0;color:#446259}
+.linklist50{max-height:150px;overflow:auto;display:grid;gap:6px;font-size:14px}
+.railCards50{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+button.train50{text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;white-space:normal;gap:8px;padding:16px;min-width:0;line-height:1.35;font-size:16px}
+.train50 span{display:flex;gap:7px;font-weight:620;align-items:flex-start;color:#173c35}
+.train50 span i{flex:none}.train50 small{font-weight:450;font-size:14px;color:#4f6760}.train50 small:last-child{margin-top:auto}
+@media(min-width:981px)and(max-width:1220px){.analysis-tools{flex-wrap:wrap}.analysis-tools .lens button{font-size:13px;padding:6px 8px}}
+@media(max-width:980px){.analysis-tools .lens{grid-template-columns:repeat(3,minmax(0,1fr))}.board50{grid-template-columns:1fr}.canvas50{min-height:0}#railMap50{height:320px}.railCards50{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:610px){.railCards50{grid-template-columns:1fr}.chart50{padding:15px 12px}.timetrack50{gap:1px}.timetrack50 small{font-size:10px;letter-spacing:-.4px}.timetrack50 button{font-size:12px}.key50,.totals50{font-size:12px}.bar50 select{width:100%}.editions50 button{font-size:13px;padding:7px 8px}.editions50 a{font-size:13px;margin:1px 0 0 5px}#railMap50{height:295px}.compare50 button{font-size:13px;padding:5px 7px}.compare50 span{font-size:13px}}
+@media(max-width:370px){.compare50 span{font-size:12px}.compare50 button{padding:5px}.timetrack50 small{font-size:9px}.editions50 a{margin-top:4px}}
+@media(prefers-reduced-motion:no-preference){.timetrack50 button span{transition:background .2s,transform .2s;transform-origin:bottom}.timetrack50 button:hover span{transform:scaleY(1.05)}.train50{transition:background-color .2s,border-color .2s}.train50:hover{background:#f1f8f6;border-color:#8bb4a7}}
+@media print{.railCards50{grid-template-columns:repeat(2,1fr)}.train50{break-inside:avoid}.actions50,.editions50,.compare50{display:none}.board50{break-inside:avoid}}
+
+.totals50 .dot,.queueChoices50 .dot,.oper40 .dot,.train50 .dot{margin-right:5px}

@@ -94,7 +94,7 @@ for(const p of inventory){
 const combined=inventory.filter(p=>p.c.includes(16)||p.c.includes(17));
 const shared=combined.filter(p=>p.c.includes(16)&&p.c.includes(17));
 assert.equal(combined.length+shared.length,[16,17].reduce((n,c)=>n+inventory.filter(p=>p.c.includes(c)).length,0));
-const download='downloads/African_Corridors_Stage_40_Data.zip';
+const download='downloads/African_Corridors_Stage_50_Data.zip';
 assert(read('app.js').includes(download) && fs.statSync('dist/'+download).size>0,'Missing current data pack');
 console.log(inventory.filter(p=>p.followup).length+' follow-ups, '+Object.keys(sparse).length+' sections and '+combined.length+' distinct Northern and Central investments checked.');
 
@@ -109,10 +109,10 @@ for(const p of inventory){
   if(a.status==='Pending')assert(a.next && !p.build.length && !a.baselineOnly,p.id+' tender basis');
 }
 const both=inventory.filter(p=>p.originStatus==='Both roles identified');
-assert.equal(both.length,479);
-assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,456);
-assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,514);
-assert.equal(inventory.filter(p=>p.money.length).length,555);
+assert.equal(both.length,502);
+assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,476);
+assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,536);
+assert.equal(inventory.filter(p=>p.money.length).length,566);
 console.log('Checked participant review, linked sources and counts.');
 
 const checked=kind=>inventory.filter(p=>p.checks40?.some(r=>r.category===kind));
@@ -128,7 +128,7 @@ assert.equal(checked('costs').length,16);
 assert.equal(checked('costs').filter(p=>money[p.id].some(f=>f.comparable)).length,3);
 assert.equal(Object.values(money).flat().filter(f=>f.comparable).length,129);
 assert.equal(money['6S13'][0].comparable,false);
-assert.equal(inventory.flatMap(p=>p.events).length,1230);
+assert.equal(inventory.flatMap(p=>p.events).length,1233);
 assert.equal(inventory.filter(p=>p.checks40).length,389);
 const reviews40=inventory.flatMap(p=>p.checks40||[]);
 assert.equal(reviews40.length,470);
@@ -141,3 +141,42 @@ for (const p of inventory) for(const r of p.checks40||[]){
 for (const deepLink of ['#journeys','#origins','#crossings','#dates','#costs'])
   assert(read('app.js').includes(deepLink),'Missing link '+deepLink);
 console.log('Verified reviewed investments, paired crossings, milestone dates and exclusions.');
+
+// Preserve distinctions between a participant, an award and a historical location.
+const recent=inventory.flatMap(p=>p.checks50||[]);
+assert.equal(recent.length,127);
+assert.equal(inventory.filter(p=>p.checks50?.length).length,122);
+for(const [stage,n] of [[42,15],[43,18],[44,18],[45,70],[48,6]])
+  assert.equal(recent.filter(r=>r.stage===stage).length,n);
+for(const p of inventory){
+  assert(p.priority,p.id+' evidence queue');
+  for(const r of p.checks50||[]){
+    assert(r.note && r.decision && r.date && r.mode && r.urls.length &&
+        r.urls.every(u=>p.sources.some(z=>z[1]===u)),p.id+' field review');
+  }
+  assert.equal(!!p.rail50,p.type==='Railway',p.id+' railway classification');
+  assert.equal(!!p.borderEvidence,crossings.includes(p),p.id+' operating evidence');
+}
+assert.equal(inventory.filter(p=>p.priority==='All listed origins').length,476);
+assert.equal(inventory.find(p=>p.id==='10S16').build.length,0,'Concession alone cannot identify builder');
+assert.deepEqual(inventory.find(p=>p.id==='11E10').events.map(e=>e[0]),[2020,2020,2022]);
+const groups=new Map();
+for(const p of crossings){
+  const k=p.border.crossingId;
+  if(groups.has(k))assert.equal(groups.get(k),p.borderEvidence,k+' service classification');
+  groups.set(k,p.borderEvidence);
+}
+for(const [label,n] of [['Operation reported',12],['Joint site or pilot',2],['Deployment limits',5],['Unverified',31]])
+  assert.equal([...groups.values()].filter(v=>v===label).length,n,label);
+const railIds=new Set(corridors.flatMap(c=>c.railKey.map((row,i)=>c.code+'-'+(i+1))));
+const rails=inventory.filter(p=>p.rail50);
+const aligned=rails.filter(p=>p.rail50.archive.length);
+const selectedLinks=new Set(aligned.flatMap(p=>p.rail50.archive));
+assert.equal(railIds.size,228);
+assert.equal(rails.length,104);
+assert.equal(aligned.length,35);
+assert.equal(selectedLinks.size,70);
+for(const k of selectedLinks)assert(railIds.has(k),k+' historical railway link');
+assert.equal(Object.values(money).flat().length,901);
+for(const route of ['#railways','#copperbelt'])assert(read('app.js').includes(route),'Missing link '+route);
+console.log('Verified railway geography, evidence queue, crossing groups and 127 additional review decisions.');
