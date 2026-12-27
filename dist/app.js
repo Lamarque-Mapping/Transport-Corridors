@@ -404,12 +404,12 @@ function railHelp(){
 }
 
 
-const reviewModes=['originStatus','progressStatus','financeOrigin','worksOrigin','costBand','quality','recent','discovery','delivery','proc'];
+const reviewModes=['originStatus','fundGap','buildGap','progressStatus','financeOrigin','worksOrigin','costBand','quality','recent','discovery','delivery','proc'];
 const reviewView=()=>reviewModes.includes(s.view);
 const role=()=>s.view==='fund'||s.view==='build'||reviewView();
 
 Object.assign(colours,{'Outside review':'#a2afaa','Added later':'#a2afaa','No return':'#a2afaa','Matched again':'#137863','New in Round 10':'#b46230','New in Round 11':'#126e5d','Corroborated':'#17725e','Stage revised':'#5159a4','Needs review':'#bc493e','Partial support':'#bd761e','Same source':'#907fa2','No new evidence':'#879997','Unresolved':'#7b8985'});
-Object.assign(views,{financeOrigin:'Financier origin',worksOrigin:'Contractor origin',originStatus:'Origin coverage',progressStatus:'Delivery follow-up',costBand:'Project cost · USD',quality:'Evidence status',recent:'Round 11 review',discovery:'Round 10 coverage',delivery:'Delivery check',proc:'Procurement check'});
+Object.assign(views,{financeOrigin:'Financier origin',worksOrigin:'Contractor origin',originStatus:'Origin coverage',fundGap:'Financier evidence',buildGap:'Contractor evidence',progressStatus:'Delivery follow-up',costBand:'Project cost · USD',quality:'Evidence status',recent:'Round 11 review',discovery:'Round 10 coverage',delivery:'Delivery check',proc:'Procurement check'});
 function vals(p,v=s.view,group=s.group){return Object.hasOwn(hostModes,v)?p.affiliations[hostModes[v]]:(v==='rail'||v==='road')?[p.work]:reviewModes.includes(v)?[p[v]||'Outside review']:v==='type'?[p.type]:v==='stage'?[stage(p)]:p[v].length?uniq(p[v].map(f=>f[group])):['Unconfirmed']}
 function colour(k){const idx=fnames.indexOf(k);return colours[k]||(idx<pal.length?pal[Math.max(0,idx)]:'hsl('+Math.round(idx*137.51%360)+', '+(38+idx%5*6)+'%, '+(32+idx%3*7)+'%)')}
 function dots(p){const a=vals(p).map(colour);return a.length===1?a[0]:'conic-gradient('+a.map((c,i)=>c+' '+i*100/a.length+'% '+(i+1)*100/a.length+'%').join(',')+')'}
@@ -751,7 +751,7 @@ function panel(){
  '<div class="inline">'+filters.filter(Boolean).slice(0,2).join('')+'</div>'+(role()?field('Works','work',[['','All works'],['New','New works'],['Upgrade','Upgrades'],['Mixed','Mixed works'],['Unclassified','Unclassified']]):'')+'</div>'+
  '<div class="section"><div class="row"><div class="total"><b>'+shown.length+'</b> investment'+(shown.length===1?'':'s')+'</div><button class="link" data-page="Dataset">View records</button></div>'+
  graphic+'<div class="keys '+(s.view!=='type'&&!railwayView()?'long ':'')+(choices.length>7?'many':'')+'">'+keyHTML+'</div>'+
- (railwayView()?annualRail()+railHelp():'<div class="count-note"><span class="count-ring" aria-hidden="true"><span>3</span></span><span>Numbers count investments. '+(s.view==='type'?'Rings show the mix of types.':s.view==='stage'?'Rings show the mix of stages.':role()&&!reviewView()?'Rings show shares of mentions.':Object.hasOwn(hostModes,s.view)?'Host refers to the project area. Shared roles can overlap.':s.view==='originStatus'?'At least one known origin per reported role.':s.view==='progressStatus'?'Review of 86 older records. An update can confirm progress at the same stage.':s.view==='costBand'?'Individual costs at Dec 2025 rates. See Analysis for exclusions.':'Rings show evidence categories.')+'</span></div>')+
+ (railwayView()?annualRail()+railHelp():'<div class="count-note"><span class="count-ring" aria-hidden="true"><span>3</span></span><span>Numbers count investments. '+(s.view==='type'?'Rings show the mix of types.':s.view==='stage'?'Rings show the mix of stages.':role()&&!reviewView()?'Rings show shares of mentions.':Object.hasOwn(hostModes,s.view)?'Host refers to the project area. Shared roles can overlap.':s.view==='originStatus'?'At least one known origin per reported role.':['fundGap','buildGap'].includes(s.view)?'Select a category to see the records. Tender status reflects published notices.':s.view==='progressStatus'?'Review of 86 older records. An update can confirm progress at the same stage.':s.view==='costBand'?'Individual costs at Dec 2025 rates. See Analysis for exclusions.':'Rings show evidence categories.')+'</span></div>')+
  (role()&&!reviewView()?'<p class="hint">Split colours show shared roles. Counts can overlap.</p>':'')+
  (shown.length||(s.section&&!profileRecords(c,s.section).length)?'':'<p class="hint">No records match these filters. <button data-act="reset" class="link">Show all</button></p>')+
  '</div><div class="section"><div class="row"><label class="check"><input type="checkbox" data-field="base" '+(s.base?'checked':'')+'>Pre-2016 network</label><label class="check"><input type="checkbox" data-field="labels" '+(s.labels?'checked':'')+'>Labels</label></div>'+
@@ -765,7 +765,7 @@ function panel(){
 
 function details(p){
  const fresh=panelKey!==p.id;panelKey=p.id;
- function people(k){return p[k].map(a=>'<div class="pair"><button class="link" data-person="'+esc(a[0])+'" data-role="'+k+'">'+esc(a[0])+'</button><small>'+esc(uniq(a.slice(1)).join(' · '))+'</small></div>').join('')||'<p class="hint">Unconfirmed in this record</p>'}
+ function people(k){return p[k].map(a=>'<div class="pair"><button class="link" data-person="'+esc(a[0])+'" data-role="'+k+'">'+esc(a[0])+'</button><small>'+esc(uniq(a.slice(1)).join(' · '))+'</small></div>').join('')||'<p class="hint">'+esc(p[k+'Gap'])+'</p>'}
  $('panel').innerHTML='<div class="panel-heading"><button data-act="'+(spot.length?'list':'controls')+'" class="link" style="margin-left:0">'+(spot.length?'Back to group':'Map controls')+'</button><button aria-label="Close record" class="icon-button" data-act="back">×</button></div>'+
  '<div class="scroll detail">'+(returnAnalysis?'<button class="link return-analysis" data-act="backAnalysis">← Back to '+esc(returnAnalysis.lens)+'</button>':'')+'<div class="kicker">'+symbol(p.type)+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+' · '+esc(p.country)+'</div><h2 class="sideTitle">'+esc(p.name)+'</h2><p class="hint">Highest stage through '+s.year+'<br>'+tag(stage(p))+' '+stageSummary(p)+'</p>'+
  p.c.map(n=>'<button class="link" style="text-align:left;display:block" data-route="'+n+'">'+esc(rte(n).name)+'</button>').join('')+
@@ -876,7 +876,7 @@ function show(next){
  if(prev==='Profile'&&page!=='Profile'&&new URLSearchParams(location.hash.slice(1)).has('profile')){
   try{history.pushState(null,'',page==='Map'?'#'+mapParams(false):'#'+page.toLowerCase())}catch{}
  }
- if(page!=='Analysis'&&location.hash.startsWith('#compare='))try{history.replaceState(null,'',page==='Map'?'#'+mapParams(false):'#'+page.toLowerCase())}catch{}
+ if(page!=='Analysis'&&(location.hash.startsWith('#compare=')||location.hash==='#origins'))try{history.replaceState(null,'',page==='Map'?'#'+mapParams(false):'#'+page.toLowerCase())}catch{}
  if(page!=='Profile'&&['#overview','#analysis','#dataset','#methods'].includes(location.hash)){
   try{history.replaceState(null,'',page==='Map'?'#'+mapParams(false):'#'+page.toLowerCase())}catch{}
  }
@@ -997,7 +997,7 @@ function profileTimeline(rows){
 function profileEntry(p){
  const events=p.events.filter(e=>!profileYear||e[0]===profileYear);
  const stage=stageAt(p,profileYear||2026);
- const people=k=>p[k].map(a=>esc(a[0])+' ('+esc(a[1])+')').join(' · ')||'Unconfirmed';
+ const people=k=>p[k].map(a=>esc(a[0])+' ('+esc(a[1])+')').join(' · ')||esc(p[k+'Gap']);
  return `<details class="entry"><summary>${symbol(p.type)}<span><b>${esc(p.name)}</b><small>${esc(p.country)} · ${esc(p.type)}${p.work==='Unclassified'?'':' · '+esc(p.work)}</small></span>
  <span class="events">${events.map(([y,k])=>`<span>${tag(k)}${y} · ${label(k)}</span>`).join('')}</span></summary>
  <div class="entry-body"><div class="entry-actions"><strong>${esc(p.id)} · Highest stage through ${profileYear||2026} · ${label(stage)}</strong>
@@ -1230,6 +1230,31 @@ const splitLabel={Institutional:'EU or multilateral','Joint origin':'Joint origi
 const hostModes={financeOrigin:'fund',worksOrigin:'build'};
 const haveOrigin=(p,k)=>p[k].some(a=>a[1]&&a[1]!=='Unconfirmed');
 Object.assign(colours,{'Both roles identified':'#116959','Finance only':'#477695','Works only':'#9b6244','Neither identified':'#929c9c','Host country':'#0a725c','Other African':'#5f7c32','Outside Africa':'#486ba1',Institutional:'#8b5a99','Joint origin':'#bc8236','Area unassigned':'#97614a',Unknown:'#8e9997','Updated':'#126e5d','Unresolved':'#a75e42','No newer milestone':'#788e99','Outside follow-up':'#b2bdbb'});
+const reviewTitle={Supported:'Evidence added',Open:'Still open',Conflict:'Conflicting reports','In-house':'In-house delivery',Pending:'Tender documented',Corrected:'Name clarified'};
+const gapKinds=['All listed origins','Partial origins','Name only','No name found','Tender documented','In-house delivery','Conflicting reports'];
+Object.assign(colours,{'All listed origins':'#146c58','Partial origins':'#6181a0','No name found':'#9aa9a8','Name only':'#b67c39','In-house delivery':'#356476','Tender documented':'#746594','Conflicting reports':'#a04d49'});
+function reviewNote(p){
+ const a=p.extraEvidence;
+ if(!a)return '';
+ const date=a.next?new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.next)):'';
+ return '<section class="section auditnote"><h3>Participant review · '+reviewTitle[a.status]+'</h3><p>'+esc(a.note)+'</p>'+
+ (date?'<p>Suggested next check · '+date+'</p>':'')+'<small>'+(a.baselineOnly?'Earlier reference · ':'')+sourcesFor(a.urls)+'</small></section>';
+}
+function gapSummary(rows){
+ const gap=rows.filter(p=>!bothOrigins(p));
+ const full=rows.filter(p=>bothOrigins(p)&&[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed'));
+ const n=rows.length;
+ const columns=['fundGap','buildGap'].map((key,i)=>{
+  const series=gapKinds.map(k=>[k,rows.filter(p=>p[key]===k)]).filter(r=>r[1].length);
+  return '<div class="gap-column"><div class="gap-label"><h4>'+(i?'Contractors':'Financiers')+'</h4>'+listButton(rows,'Map evidence',key)+'</div><div class="gap-scale" aria-hidden="true">'+series.map(([k,a])=>'<i style="width:'+100*a.length/n+'%;background:'+colour(k)+'"></i>').join('')+'</div>'+
+  series.map(([k,a])=>'<button class="gap-row" '+setAttr(a)+' data-colour="'+key+'">'+tag(k)+'<span>'+k+'</span><b>'+a.length+'</b></button>').join('')+'</div>';
+ }).join('');
+ const pct=(100*(n-gap.length)/n).toFixed(1);
+ return '<section class="origin-gaps"><div class="gap-label"><h3>How complete is the evidence?</h3>'+listButton(gap,'Map '+gap.length+' missing one or both origins','originStatus','quiet')+'</div>'+
+ '<p><b>'+pct+'%</b> have an origin for at least one financier and one contractor. '+listButton(full,full.length+' investments','originStatus')+' have origins for every listed participant and include both roles.</p>'+
+ '<div class="gap-columns">'+columns+'</div><details><summary>How to read these counts</summary><p>Each investment appears once in each column. Select a row to map it. Partial origins means some listed participants still lack an origin. Name only means none has a recorded origin. No name found means no organisation could be assigned to that role.</p><p>Tender documented means a dated procurement notice or plan was found, with no verified award. The tender may have closed. In-house delivery and conflicting reports have separate entries in the contractor column. Open an investment for its evidence and limitations.</p></details></section>';
+}
+
 function originPanel(records){
  const named=records.filter(p=>known(p,'fund')&&known(p,'build'));
  const both=records.filter(bothOrigins);
@@ -1237,7 +1262,7 @@ function originPanel(records){
  const max=records.length||1;
  const uncovered=named.filter(p=>!bothOrigins(p));
  const fresh=records.filter(p=>p.attributions?.length);
- return stats([[records.length,'Investments'],[named.length,'Both roles named'],[both.length,'Both origins recorded'],[uncovered.length,'Named, origin missing'],[fresh.length,'Origin evidence added']])+
+ return stats([[records.length,'Investments'],[named.length,'Both roles named'],[both.length,'Both origins recorded'],[uncovered.length,'Named, origin missing'],[records.length-both.length,'Missing either origin']])+gapSummary(records)+
  `<div class="origin-head"><div><h3>Where are participants based?</h3><p>For each investment, host country means any listed host. An organisation’s reported base may differ from its owners or the original source of funds. EU and multilateral institutions are counted separately.</p></div>${listButton(records,'Map coverage','originStatus','quiet')}</div>
  <div class="overview">${groups.map((rows,i)=>`<div class="rankpanel"><h3>${i?'Contractors':'Financiers'} · ${records.filter(p=>haveOrigin(p,i?'build':'fund')).length} with an origin</h3>${rows.filter(([,a])=>a.length).map(([k,a])=>`<button class="bar" ${setAttr(a)} data-colour="${i?'worksOrigin':'financeOrigin'}"><span>${tag(k)}${splitLabel[k]}</span><i class="trackBar"><i style="width:${a.length/max*100}%;background:${colour(k)}"></i></i><b>${a.length}</b></button>`).join('')}</div>`).join('')}</div>
  <p>One investment can involve several origins. Both columns use all selected investments as their scale. Unknown includes unnamed participants and any named party whose origin remains uncertain. Each bar maps its matching records.</p>
@@ -1249,7 +1274,7 @@ function originPanel(records){
 const originNotes=p=>(p.attributions||[]).map(t=>`<p><b>${esc(t.name)} · ${esc(t.origin)}</b><br>${esc(t.reason)}</p><small>${sourcesFor(t.urls)}</small>`).join('');
 function newNotes(p){
  const a=p.followup;
- return (a?`<section class="section auditnote"><h3>Delivery review · ${esc(a.status)}</h3><p>${esc(a.note)}</p><small>${sourcesFor(a.urls)}</small></section>`:'')+
+ return reviewNote(p)+(a?`<section class="section auditnote"><h3>Delivery review · ${esc(a.status)}</h3><p>${esc(a.note)}</p><small>${sourcesFor(a.urls)}</small></section>`:'')+
  (p.attributions?.length?`<details class="section"><summary>Participant origins · ${p.attributions.length} checked</summary>${originNotes(p)}</details>`:'')
 }
 function sparseReview(id){
@@ -1306,6 +1331,9 @@ function newMethods(){
  const lines=all.filter(p=>p.road&&p.xy.length>1),ends=all.filter(p=>p.road?.ends);
  return `<h3>Corridor comparison and participant origins</h3><p>Choose two to four routes under Analysis. All rows use the same end year and filters. A project on multiple routes counts once in the combined figure. Comparison CSV exports one row per investment with membership columns. The archive follows selected international trade corridors. Differences in the coverage of sources affect comparisons.</p>
  <p>Participant origin refers to the reported organisation or legal entity. Some entries describe a parent group, some a local subsidiary. Registration alone does not establish control, the source of capital or expenditure in a country. The map uses the listed host countries. Laayoune–Dakhla is retained as a distinct geographic label. An African origin there is left unassigned between host and other African participation. Joint origins keep their own category, and EU and multilateral institutions are grouped together in this comparison.</p>
+ <h3>Checking names and origins</h3><p>The December review examined 609 investments missing at least one role’s origin and 26 with additional participants whose origins were unknown. The other 256 already had an origin for every participant listed. An investment qualifies for both origins when one financier and one contractor have a recorded origin. This includes EU and multilateral classifications. Additional firms can remain unidentified.</p>
+ <p>The participant notes distinguish works contractors from supervisors, concessionaires and public delivery teams. Some attributions cover a particular lot or the financing of a wider programme. A tender notice or launch ceremony alone cannot establish that building has started. The proposed next check is an editorial date. Evidence includes indexed excerpts where full documents were unavailable.</p>
+ <p>The data download includes earlier and current values, the sources used, a second check of 28 sampled changes, and coverage by host country, asset and financier. Investments can appear under more than one host or funder.</p>
  <h3>Delivery and location review</h3><p>We checked 86 records last observed by the end of 2023 without a completion milestone. Revised observations are dated by the available evidence. Reporting delays, programme-wide figures and site mobilisation can prevent a change in stage. Additional location references include the ${link(['continental border post register','https://au-pida.org/events/wp-content/uploads/2024/11/One-Stop-Border-Post-OSBP-Status-Report.pdf#page=81'])}. A shared crossing point does not imply a joint facility. The coverage review also examines the 15 sections with at most one recorded investment.</p><h3>Road and bridge change</h3><p>${geo.corridors.reduce((n,c)=>n+c.roadKey.length,0)} named links follow selected vertices of the ${link(['2013 Natural Earth roads archive',geo.roadSource])}. Roads on different corridors can overlap. Sixteen links contain gaps. The archive alone cannot establish operating status in 2015. The road view groups 415 highway and 47 bridge investments by works. Choose a year and select its milestones to see individual changes.</p>
  <p>${lines.length} records have approximate lines, including ${lines.filter(p=>p.road.form==='Indicative line').length} earlier indicative alignments. Where the named places and an existing route agree, the line follows the historical road. Dashed lines indicate less certain alignments. ${ends.length} further records have two unconnected places on selection. The remainder use named locations or corridor references. Do not estimate length or cost per kilometre from the map.</p>
  <p>Ports, border posts and logistics facilities can share an area marker. A reference area can cover several lots and both sides of a crossing. Coordinates come from the historical archive and linked location sources, including ${link(['Mapcarta','https://mapcarta.com/'])} and ${link(['OpenStreetMap contributors','https://www.openstreetmap.org/copyright'])}. These sources locate places. The investment evidence is listed separately.</p>
@@ -1403,6 +1431,7 @@ function evidence(records){
 }
 function analysis(){
  sets=[];
+ if(lens!=='Origins'&&location.hash==='#origins')try{history.replaceState(null,'','#analysis')}catch{}
  if(lens!=='Corridors'&&location.hash.startsWith('#compare='))try{history.replaceState(null,'','#analysis')}catch{}
  if(lens==='Corridors'&&location.hash.startsWith('#compare='))try{history.replaceState(null,'',useSelection?'#analysis':'#'+comparisonURL())}catch{}
 
@@ -1434,7 +1463,7 @@ function exportGeo(){
  const features=tableRows().map(p=>{
  const q=where(p),f=figure(p);
  const geometry=p.xy.length===1?{type:'Point',coordinates:p.xy[0]}:p.cuts?{type:'MultiLineString',coordinates:fragments(p)}:{type:'LineString',coordinates:p.xy};
- const properties={id:p.id,name:p.name,country:p.country,type:p.type,corridors:p.c.map(n=>rte(n).name).join(' | '),sections:p.secs.join(' | '),works:p.work,through:s.year,stage:stage(p),form:q.form,location:q.location,scope:q.scope||'',named_ends:JSON.stringify(q.ends||[]),history:JSON.stringify(p.events),financiers:JSON.stringify(p.fund),contractors:JSON.stringify(p.build),amounts:p.money.join(' | '),cost:f?.value??null,currency:f?.currency??null,usd_dec25:f?.usd??null,review:p.audit?.note||p.quality,fin_origin:p.affiliations.fund.join(' | '),work_origin:p.affiliations.build.join(' | '),origin_status:p.originStatus,followup:p.followup?.status||'',progress:p.followup?.note||'',sources:p.sources.map(s=>s[1]).join(' | ')};
+ const properties={id:p.id,name:p.name,country:p.country,type:p.type,corridors:p.c.map(n=>rte(n).name).join(' | '),sections:p.secs.join(' | '),works:p.work,through:s.year,stage:stage(p),form:q.form,location:q.location,scope:q.scope||'',named_ends:JSON.stringify(q.ends||[]),history:JSON.stringify(p.events),financiers:JSON.stringify(p.fund),contractors:JSON.stringify(p.build),amounts:p.money.join(' | '),cost:f?.value??null,currency:f?.currency??null,usd_dec25:f?.usd??null,review:p.audit?.note||p.quality,fin_origin:p.affiliations.fund.join(' | '),work_origin:p.affiliations.build.join(' | '),origin_status:p.originStatus,finance_evidence:p.fundGap,works_evidence:p.buildGap,participant_note:p.extraEvidence?.note||'',suggested_review:p.extraEvidence?.next||'',participant_batch:p.extraEvidence?.batch||'',followup:p.followup?.status||'',progress:p.followup?.note||'',sources:p.sources.map(s=>s[1]).join(' | ')};
  return {type:'Feature',id:p.id,geometry,properties}
  });
  saveText('African_trade_corridors_'+rng()+'.geojson',JSON.stringify({type:'FeatureCollection',features}),'application/geo+json')
@@ -1445,18 +1474,18 @@ function indexText(p){return norm([p.id,p.name,p.country,p.type,p.work,featureOf
 function matches(p,q){return norm(q).split(' ').every(t=>indexText(p).includes(t))}
 function tableRows(){return shown.filter(p=>matches(p,datasetQ)).sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name))}
 function dataset(){
- $('page').innerHTML='<div class="pagetop"><div><h2>Investment records</h2><p>'+sub()+'</p></div><div class="action"><button data-act="clear">Clear filters</button><button data-act="geo">GeoJSON</button><button data-act="export" class="primary">Download CSV</button></div></div><div class="action"><input type="search" id="dq" value="'+esc(datasetQ)+'" aria-label="Filter records" placeholder="Search these records"><b id="dc"></b><a class="fullpack" href="downloads/African_Corridors_Stage_26_Data.zip" download>Full atlas · Excel and GIS (ZIP)</a></div><p>The year beside each stage dates the latest evidence for that stage. A later milestone is shown separately. Open a record for its full history, amounts and sources. Both exports include all milestones. GeoJSON preserves separate lines and approximate reference points.</p><div class="datawrap"><div class="dataRow heading"><span>Investment</span><span>Country</span><span>Highest stage</span><span>Financiers</span><span>Contractors</span><span>Reported amounts</span></div><div id="rows"></div></div>';
+ $('page').innerHTML='<div class="pagetop"><div><h2>Investment records</h2><p>'+sub()+'</p></div><div class="action"><button data-act="clear">Clear filters</button><button data-act="geo">GeoJSON</button><button data-act="export" class="primary">Download CSV</button></div></div><div class="action"><input type="search" id="dq" value="'+esc(datasetQ)+'" aria-label="Filter records" placeholder="Search these records"><b id="dc"></b><a class="fullpack" href="downloads/African_Corridors_Stage_32_Data.zip" download>Full atlas · Excel and GIS (ZIP)</a></div><p>The year beside each stage dates the latest evidence for that stage. A later milestone is shown separately. Open a record for its full history, amounts and sources. Both exports include all milestones. GeoJSON preserves separate lines and approximate reference points.</p><div class="datawrap"><div class="dataRow heading"><span>Investment</span><span>Country</span><span>Highest stage</span><span>Financiers</span><span>Contractors</span><span>Reported amounts</span></div><div id="rows"></div></div>';
  $('dq').oninput=e=>{datasetQ=e.target.value;table()};table()
 }
 function table(){
  const rows=tableRows();$('dc').textContent=rows.length+' of '+all.length+' records';
- $('rows').innerHTML=rows.map(p=>'<button class="dataRow" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b><small>'+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+'</small></span><span>'+esc(p.country)+'</span><span>'+tag(stage(p))+' '+stageSummary(p)+'</span><span>'+esc(p.fund.map(a=>a[0]).join(', ')||'Unconfirmed')+'</span><span>'+esc(p.build.map(a=>a[0]).join(', ')||'Unconfirmed')+'</span><span>'+esc(p.money.length>1?p.money.length+' figures':p.money.length?amount(p.money[0]):'Unconfirmed')+'</span></button>').join('')||'<p style="padding:10px">No matching records.</p>'
+ $('rows').innerHTML=rows.map(p=>'<button class="dataRow" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b><small>'+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+'</small></span><span>'+esc(p.country)+'</span><span>'+tag(stage(p))+' '+stageSummary(p)+'</span><span>'+esc(p.fund.map(a=>a[0]).join(', ')||p.fundGap)+'</span><span>'+esc(p.build.map(a=>a[0]).join(', ')||p.buildGap)+'</span><span>'+esc(p.money.length>1?p.money.length+' figures':p.money.length?amount(p.money[0]):'No figure')+'</span></button>').join('')||'<p style="padding:10px">No matching records.</p>'
 }
 function download(){
- const data=[['id','investment','country','corridors','asset_type','works','through_year','last_reported_year','last_reported_stage','milestones_full_history','financiers','contractors','amounts_original_currency_and_basis','notes','source_links','corridor_references','indicative_longitude','indicative_latitude','location_basis','review_11','round_10','delivery_review','procurement_review','review_notes','section_ids','highest_stage','highest_stage_year','latest_milestone_stage','latest_milestone_year','latest_milestone_text','rail_works','rail_scope','rail_classification_basis','rail_location_basis','rail_reference_links','rail_endpoints','rail_place_sources','road_works','road_scope','road_basis','road_reference_links','road_endpoints','location_type','location_note','review_finding','review_note','cost_currency','cost_original','illustrative_USD_Dec2025','cost_comparison_status','financier_relationship','contractor_relationship','origin_coverage','origin_notes','delivery_update','delivery_note']];
+ const data=[['id','investment','country','corridors','asset_type','works','through_year','last_reported_year','last_reported_stage','milestones_full_history','financiers','contractors','amounts_original_currency_and_basis','notes','source_links','corridor_references','indicative_longitude','indicative_latitude','location_basis','review_11','round_10','delivery_review','procurement_review','review_notes','section_ids','highest_stage','highest_stage_year','latest_milestone_stage','latest_milestone_year','latest_milestone_text','rail_works','rail_scope','rail_classification_basis','rail_location_basis','rail_reference_links','rail_endpoints','rail_place_sources','road_works','road_scope','road_basis','road_reference_links','road_endpoints','location_type','location_note','review_finding','review_note','cost_currency','cost_original','illustrative_USD_Dec2025','cost_comparison_status','financier_relationship','contractor_relationship','origin_coverage','origin_notes','delivery_update','delivery_note','finance_evidence','works_evidence','participant_note','suggested_review','participant_batch']];
  for(let p of tableRows()){
  const {highest,latest}=evidenceAt(p),x=centreOf(p),str=a=>a.map(row=>row.join(' · ')).join(' | ');
- data.push([p.id,p.name,p.country,p.c.map(n=>rte(n).name).join(' | '),p.type,p.work,s.year,latest[0],label(highest[1]),str(p.events),str(p.fund),str(p.build),p.money.join(' | '),p.note,str(p.sources),str(p.c.map(n=>rte(n).src)),...x,p.note,p.recent,p.discovery,p.delivery,p.proc,str(p.checks),p.secs.join(" | "),label(highest[1]),highest[0],label(latest[1]),latest[0],latest[2],p.rail?.tags.join(' | ')||'',p.rail?.scope||'',p.rail?.basis||'',p.rail?.location||'',p.rail?.links?.join(' | ')||'',(p.rail?.ends||[]).map(([name,pt])=>name+' '+pt.join(', ')).join(' | '),p.rail?.places?.join(' | ')||'',p.road?.tags.join(' | '),p.road?.scope,p.road?.basis,p.road?.links?.join(' | '),p.road?.ends?.map(([n,pt])=>n+' '+pt.join(', ')).join(' | '),(featureOf(p)||p.facility).form,(featureOf(p)||p.facility).location,p.audit?.verdict,p.audit?.note,figure(p)?.currency,figure(p)?.value,figure(p)?.usd,p.costBand,p.affiliations.fund.join(' | '),p.affiliations.build.join(' | '),p.originStatus,p.attributions?.map(t=>t.name+' · '+t.origin+' · '+t.reason).join(' | '),p.followup?.status,p.followup?.note].map(v=>v??''))
+ data.push([p.id,p.name,p.country,p.c.map(n=>rte(n).name).join(' | '),p.type,p.work,s.year,latest[0],label(highest[1]),str(p.events),str(p.fund),str(p.build),p.money.join(' | '),p.note,str(p.sources),str(p.c.map(n=>rte(n).src)),...x,p.note,p.recent,p.discovery,p.delivery,p.proc,str(p.checks),p.secs.join(" | "),label(highest[1]),highest[0],label(latest[1]),latest[0],latest[2],p.rail?.tags.join(' | ')||'',p.rail?.scope||'',p.rail?.basis||'',p.rail?.location||'',p.rail?.links?.join(' | ')||'',(p.rail?.ends||[]).map(([name,pt])=>name+' '+pt.join(', ')).join(' | '),p.rail?.places?.join(' | ')||'',p.road?.tags.join(' | '),p.road?.scope,p.road?.basis,p.road?.links?.join(' | '),p.road?.ends?.map(([n,pt])=>n+' '+pt.join(', ')).join(' | '),(featureOf(p)||p.facility).form,(featureOf(p)||p.facility).location,p.audit?.verdict,p.audit?.note,figure(p)?.currency,figure(p)?.value,figure(p)?.usd,p.costBand,p.affiliations.fund.join(' | '),p.affiliations.build.join(' | '),p.originStatus,p.attributions?.map(t=>t.name+' · '+t.origin+' · '+t.reason).join(' | '),p.followup?.status,p.followup?.note,p.fundGap,p.buildGap,p.extraEvidence?.note,p.extraEvidence?.next,p.extraEvidence?.batch].map(v=>v??''))
  }
  const csv=data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='African_trade_corridors_'+rng()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -1582,11 +1611,12 @@ function bind(){
  window.addEventListener('resize',()=>{if(page==='Profile')profileLocator();if(page==='Map'){map.invalidateSize({pan:false});update()}});
 }
 async function start(){
- [geo,all,world]=await Promise.all(['data/reference.json','data/investments.json','assets/world.json'].map(async url=>{const r=await fetch(url+'?edition=26');if(!r.ok)throw Error('Missing '+url);return r.json()}));
+ [geo,all,world]=await Promise.all(['data/reference.json','data/investments.json','assets/world.json'].map(async url=>{const r=await fetch(url+'?edition=32');if(!r.ok)throw Error('Missing '+url);return r.json()}));
  indexEvidence();
  fnames=uniq(all.flatMap(p=>[...p.fund,...p.build].flatMap(a=>a.slice(0,3)).concat(reviewModes.flatMap(v=>vals(p,v))))).filter(x=>!Object.hasOwn(colours,x)).sort();
  const pos=restore();bind();
  if(compareLanding(new URLSearchParams(location.hash.slice(1))))return;
+ if(location.hash==='#origins'){page='Analysis';lens='Origins';useSelection=false;show('Analysis');return}
  const landing=['Overview','Analysis','Dataset','Methods'].find(n=>location.hash==='#'+n.toLowerCase());
  if(!profileId&&!landing){initMap();update();fitInitial(pos);boot=false;draw();if(selected)showSheet()}
  if(profileId)show('Profile');

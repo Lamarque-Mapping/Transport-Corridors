@@ -94,6 +94,23 @@ for(const p of inventory){
 const combined=inventory.filter(p=>p.c.includes(16)||p.c.includes(17));
 const shared=combined.filter(p=>p.c.includes(16)&&p.c.includes(17));
 assert.equal(combined.length+shared.length,[16,17].reduce((n,c)=>n+inventory.filter(p=>p.c.includes(c)).length,0));
-const download='downloads/African_Corridors_Stage_26_Data.zip';
+const download='downloads/African_Corridors_Stage_32_Data.zip';
 assert(read('app.js').includes(download) && fs.statSync('dist/'+download).size>0,'Missing current data pack');
 console.log(inventory.filter(p=>p.followup).length+' follow-ups, '+Object.keys(sparse).length+' sections and '+combined.length+' distinct Northern and Central investments checked.');
+
+const rechecked=inventory.filter(p=>p.extraEvidence);
+assert.equal(rechecked.length,635);
+assert.equal(new Set(rechecked.map(p=>p.extraEvidence.batch)).size,35);
+for(const p of inventory){
+  assert(p.fundGap && p.buildGap,p.id+' role coverage');
+  if(!p.extraEvidence)continue;
+  const a=p.extraEvidence;
+  assert(a.note && a.urls.length && a.urls.every(u=>p.sources.some(z=>z[1]===u)),p.id+' review missing evidence');
+  if(a.status==='Pending')assert(a.next && !p.build.length && !a.baselineOnly,p.id+' tender basis');
+}
+const both=inventory.filter(p=>p.originStatus==='Both roles identified');
+assert.equal(both.length,437);
+assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,412);
+assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,479);
+assert.equal(inventory.filter(p=>p.money.length).length,551);
+console.log('Checked participant review, linked sources and counts.');
