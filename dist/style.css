@@ -708,7 +708,9 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
 @media(prefers-reduced-motion:reduce){.route-years button,.metric-line em,.stripe i{transition:none}}
 
 @media(max-width:540px){
- #page .route-choose{grid-template-columns:1fr;gap:7px}
+ #page .route-choose{grid-template-columns:minmax(0,1fr);gap:7px;width:100%;max-width:100%}
+ #page .route-choose>div{min-width:0;max-width:100%}
+ #page .route-choose>div select{width:0;min-width:0;flex:1 1 0%}
  #page .route-choose select{height:39px;padding-right:28px}
  #page .route-choose>div{padding-left:12px;gap:4px}
  #page .route-control+.labfilters select:last-child:nth-child(odd){grid-column:1/-1}
