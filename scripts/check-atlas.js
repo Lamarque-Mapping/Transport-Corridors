@@ -25,7 +25,10 @@ for (const p of inventory) {
   assert.ok(p.sources.length && p.sources.every(([,url]) =>
     ['https:', 'http:'].includes(new URL(url).protocol)), p.id + ' source');
 }
+const contact = 'mailto:hugh.lamarque@gmail.com?subject=African%20trade%20corridors';
+assert.equal(read('index.html').split('href="' + contact + '"').length,2,'Expected one email link');
 for (const [,file] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
+  if (file===contact) continue;
   if (/^(https?:|data:|#)/.test(file)) continue;
   assert.ok(!file.startsWith('/') && fs.existsSync('dist/' + file.split('?')[0]), 'Missing relative asset ' + file);
 }

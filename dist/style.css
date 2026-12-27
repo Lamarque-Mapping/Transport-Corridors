@@ -716,3 +716,16 @@ select{appearance:none;min-width:0;background:#fff url("data:image/svg+xml,%3Csv
  #page .route-control+.labfilters select:last-child:nth-child(odd){grid-column:1/-1}
  #page .compare-summary .action{justify-content:space-between;width:100%}
 }
+
+/* Email remains a link so the four atlas views keep their own active state. */
+.masthead nav{grid-template-columns:repeat(4,minmax(0,1fr)) auto;width:407px}
+.masthead .contact{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);border:1px solid #c9dcd5;border-radius:7px;text-decoration:none;background:#f8fbf9;transition:background .15s,border-color .15s}
+.masthead .contact svg{width:16px;height:16px}
+.masthead .contact:hover,.masthead .contact:focus-visible{background:#e8f4ef;border-color:#94b6ab}
+@media(max-width:1230px){.masthead nav{width:385px}.masthead nav button{padding-inline:5px}}
+@media(max-width:1015px){.masthead nav{width:338px}.masthead nav button{padding-inline:3px}.masthead .contact{padding-inline:9px}}
+@media(max-width:820px){.masthead nav{width:323px}.masthead .contact svg{display:none}}
+@media(max-width:760px){.masthead nav{width:100%;grid-template-columns:.73fr 1.15fr 1fr 1fr 1fr;gap:2px}.masthead .contact{padding-inline:3px}}
+@media(max-width:360px){.masthead nav{gap:1px}.masthead nav button,.masthead .contact{font-size:12px;padding-inline:1px}}
+@media(max-height:530px) and (orientation:landscape) and (max-width:760px){.masthead nav{width:min(355px,calc(100% - 207px))}}
+@media(max-height:530px) and (orientation:landscape) and (max-width:508px){.masthead .brand{display:none}.masthead nav{width:100%}}
