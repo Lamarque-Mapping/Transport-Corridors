@@ -307,7 +307,7 @@ let inkLayer;
 const colours={Railway:'#1967b3',Highway:'#425365',Seaport:'#007a69','Border post':'#8142a0','Dry port':'#b63756',Bridge:'#b75423',Logistics:'#617821',Completed:'#207d68',Construction:'#bf740b',Financed:'#8054a5',Unconfirmed:'#818b88',Multilateral:'#477987',EU:'#4c64a6',China:'#bd5146',Europe:'#4663a5',Africa:'#258363',Japan:'#96568a',Americas:'#b26a12',Gulf:'#967345','Other Asia':'#587c28'};
 const types=keys, stages=['Financed','Construction','Completed'], stageName={Financed:'Formally financed',Construction:'Construction reached',Completed:'Completed'}, views={type:'Infrastructure type',fund:'Financiers',build:'Contractors',stage:'Investment stage'}, grouping=['Institution or company','Individual country','Geopolitical grouping'];
 const pal=['#2f7493','#a95473','#577f2d','#996229','#7556a2','#287969','#b6483e','#3260a1','#9d7421','#9c4e9a','#3e8390','#76821c','#a15139','#646eba','#91395f','#608958','#456875','#267c4b','#b86624','#615683','#ab4f5c','#379895','#82601e','#496237','#4d4a90','#7d3f33'];
-const defaults={region:'Africa',route:0,view:'type',group:1,party:'',type:'',stage:'',work:'',base:true,labels:true,year:2026,one:false,within:''};
+const defaults={region:'Africa',route:0,section:'',view:'type',group:1,party:'',type:'',stage:'',work:'',base:true,labels:true,year:2026,one:false,within:''};
 let s={...defaults},geo,all,world,map,under,marks,labels,shown=[],selected='',page='Map',timer=0,frame=0,fnames=[],datasetQ='',notifyTimer;
 const mobile=()=>window.innerWidth<=760,rte=n=>geo.corridors[n-1],project=id=>all.find(p=>p.id===id);
 const corridors=()=>geo.corridors.filter(c=>(!s.route||s.route===c.i)&&(s.region==='Africa'||s.region===c.region));
@@ -345,25 +345,32 @@ const amount=a=>typeof a==='string'?a:a[0]+' '+a[1].toLocaleString('en-GB',{mini
 const link=a=>'<a href="'+esc(a[1])+'" target="_blank" rel="noopener noreferrer">'+esc(a[0])+'</a>';
 const inScope=p=>!s.within||(','+s.within+',').includes(','+p.id+',');
 const match=(p,ignore='')=>{
- if(!inScope(p))return false;
+ if(!inScope(p)||(s.section&&!p.secs.includes(s.section)))return false;
  const e=eventFor(p);if(!e||(s.one&&e[0]!==s.year))return false;
  return (!s.route||p.c.includes(s.route))&&(s.region==='Africa'||p.c.some(n=>rte(n).region===s.region))&&(!s.type||ignore==='type'||s.type===p.type)&&(!s.stage||ignore==='stage'||stage(p)===s.stage)&&(!s.work||s.work===p.work)&&(!role()||!s.party||ignore==='party'||vals(p).includes(s.party))
 };
 function rank(list,v,group=s.group){let a=new Map();for(let p of list)for(let k of vals(p,v,group))a.set(k,(a.get(k)||0)+1);return [...a].sort((a,b)=>a[0]==='Unconfirmed'?1:b[0]==='Unconfirmed'?-1:b[1]-a[1]||a[0].localeCompare(b[0]))}
 function notify(text){$('toast').hidden=false;$('toast').textContent=text;clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>$('toast').hidden=true,2500)}
 const rng=()=>s.one||s.year===2016?s.year:'2016–'+s.year;
-function save(){
+function mapParams(position=true){
  const params=new URLSearchParams();for(const k in defaults)if(s[k]!==defaults[k])params.set(k,s[k]);
  if(selected)params.set('id',selected);
+ if(!position||!map)return params;
  const c=map.getCenter();params.set('map',[c.lat.toFixed(5),c.lng.toFixed(5),map.getZoom().toFixed(2)].join(','));
+ return params
+}
+function save(){
+ const params=page==='Profile'?profileParams():mapParams();
  const href=location.href.split('#')[0]+'#'+params;
- try{history.replaceState(null,'',href)}catch{}
+ try{history.replaceState(null,'','#'+params)}catch{}
  navigator.clipboard?.writeText(href).then(()=>notify('View link copied')).catch(()=>prompt('Copy this view link',href))??prompt('Copy this view link',href)
 }
 function restore(){
  const params=new URLSearchParams(location.hash.slice(1));
+ if(readProfile(params))return;
  for(const k in defaults)if(params.has(k)){const v=params.get(k);s[k]=typeof defaults[k]==='boolean'?v==='true':typeof defaults[k]==='number'?Number(v):v}
  if(!Number.isInteger(s.year)||s.year<2016||s.year>2026||!Object.hasOwn(views,s.view)||![0,1,2].includes(s.group)||!(s.route===0||Number.isInteger(s.route)&&rte(s.route))||!corridors().length)s={...defaults};
+ if(!sectionFor(rte(s.route),s.section))s.section='';
  if(s.within){const ids=new Set(s.within.split(','));s.within=all.filter(p=>ids.has(p.id)).map(p=>p.id).join(',')}
  if(params.has('id'))selected=all.find(p=>p.id===params.get('id')||p.legacy===params.get('id'))?.id||'';
  const loc=params.get('map')?.split(',').map(Number);if(loc?.length===3&&loc.every(Number.isFinite)&&Math.abs(loc[0])<80&&Math.abs(loc[1])<180&&loc[2]>=1&&loc[2]<=12)return loc
@@ -372,14 +379,24 @@ const ll=p=>[p[1],p[0]];
 function fit(coords,maxZoom=8){
  const right=mobile()?20:$('panel').offsetWidth+41;
  const anim=motion()&&!boot&&map.getSize().x>0;
- const opt={animate:anim,duration:.52,paddingTopLeft:[mobile()?26:43,mobile()?84:46],paddingBottomRight:[right,mobile()?(Math.max($('pocket').offsetHeight,$('groupStrip').offsetHeight)+126):129],maxZoom};
+ const opt={animate:anim,duration:.52,paddingTopLeft:[mobile()?26:43,Math.max(mobile()?84:46,s.route?$('status').offsetHeight+44:0)],paddingBottomRight:[right,mobile()?(Math.max($('pocket').offsetHeight,$('groupStrip').offsetHeight)+126):129],maxZoom};
  if(anim){map.stop();map.flyToBounds(coords.map(ll),opt)}else map.fitBounds(coords.map(ll),opt)
 }
 function fitArea(){
+ if(s.section){
+  const pts=profileRecords(rte(s.route),s.section).flatMap(p=>p.xy);
+  if(pts.length)return fit(pts,8)
+ }
  if(s.region==='Africa'&&!s.route)return fit([[mobile()?-23:-18,-35],[52,38]],6);
  let cs=corridors(),pts=cs.flatMap(c=>c.axis.flat());
  if(s.region==='North'&&!s.route)pts=pts.filter(p=>p[1]>5);
  fit(pts,7.5)
+}
+function fitInitial(pos){
+ if(pos)map.setView(pos.slice(0,2),pos[2]);
+ else if(selected)fit(project(selected).xy);
+ else if(s.one&&s.route&&shown.length)fitResults();
+ else fitArea()
 }
 function fitResults(){if(shown.length)fit(shown.flatMap(p=>p.xy),9);else fitArea()}
 function initMap(){
@@ -393,7 +410,7 @@ function initMap(){
 }
 let lastUnder='';
 function selectLine(n){
- stop();selected='';spot=[];s.region=rte(n).region;s.route=n;update(true);if(mobile())showSheet()
+ stop();selected='';spot=[];s.region=rte(n).region;s.route=n;s.section='';update(true);if(mobile())showSheet()
 }
 function draw(){
  if(page!=='Map'||!all||boot)return;
@@ -518,26 +535,22 @@ function panel(){
  root.innerHTML='<div class="panel-heading"><h2>'+esc(s.region)+'</h2><button class="link" data-act="reset">Reset</button>'+mobileClose+'</div><div class="scroll"><div class="tabs">'+regs.map(r=>'<button aria-pressed="'+(s.region===r)+'" data-region="'+esc(r)+'">'+(r==='Africa'?'All Africa':esc(r))+'</button>').join('')+'</div>'+
  (s.within?'<div class="scope-note">Within '+s.within.split(',').length+' selected investment'+(s.within.includes(',')?'s':'')+'<button class="link" data-act="release">Remove limit</button></div>':'')+
  field('Corridor','route',[[0,'All corridors ('+cs.length+')'],...cs.map(c=>[c.i,c.name+' · '+c.alias])])+
- (c?'<p class="hint">'+esc(c.alias)+' · '+link(['Corridor source',c.src[1]])+'</p>':'')+
+ (c?sectionControls(c):'<div class="profile-access browse"><button class="link" data-page="Overview">See corridor profiles '+svg('M4 12h16m-6-6 6 6-6 6')+'</button></div>')+
  '<div class="section">'+field('Map by','view',Object.entries(views),'view')+(role()&&!reviewView()?field('Group by','group',groupChoices)+field(s.view==='fund'?'Financier':'Contractor','party',[['','All participants'],...uniq(all.flatMap(p=>vals(p))).sort().map(v=>[v,v])]):'')+
  '<div class="inline">'+filters.filter(Boolean).slice(0,2).join('')+'</div>'+(role()?field('Works','work',[['','All works'],['New','New works'],['Upgrade','Upgrades'],['Unclassified','Unclassified']]):'')+'</div>'+
  '<div class="section"><div class="row"><div class="total"><b>'+shown.length+'</b> investment'+(shown.length===1?'':'s')+'</div><button class="link" data-page="Dataset">View records</button></div>'+
  graphic+'<div class="keys '+(s.view!=='type'?'long ':'')+(choices.length>7?'many':'')+'">'+keyHTML+'</div>'+
  '<div class="count-note"><span class="count-ring" aria-hidden="true"><span>3</span></span><span>Numbers count investments. '+(s.view==='type'?'Rings show the mix of types.':s.view==='stage'?'Rings show the mix of stages.':role()&&!reviewView()?'Rings show shares of mentions.':'Rings show review results.')+'</span></div>'+
  (role()&&!reviewView()?'<p class="hint">Split colours show shared roles. Counts can overlap.</p>':'')+
- (shown.length?'':'<p class="hint">No records match these filters. <button data-act="reset" class="link">Show all</button></p>')+
+ (shown.length||(s.section&&!profileRecords(c,s.section).length)?'':'<p class="hint">No records match these filters. <button data-act="reset" class="link">Show all</button></p>')+
  '</div><div class="section"><div class="row"><label class="check"><input type="checkbox" data-field="base" '+(s.base?'checked':'')+'>Pre-2016 network</label><label class="check"><input type="checkbox" data-field="labels" '+(s.labels?'checked':'')+'>Labels</label></div>'+
  (s.base?'<div class="basekey"><span><i></i>Road</span><span><i class="rail"></i>Railway</span><span><i class="port"></i>Seaport</span></div><p class="hint">Selected 2013 links. Some gaps remain.</p>':'')+
- '</div>'+(!s.route&&!role()&&shown.length?'<div class="section guide"><h3>Explore a corridor</h3><p class="hint">Select a number to explore the group.</p><button class="link" data-page="Overview">Browse the corridor index</button></div>':'')+(s.route?sections(c)+'<div class="section"><h3>Along the corridor</h3>'+shown.map(p=>'<button class="projectRow" data-id="'+p.id+'">'+esc(p.name)+'<small>'+stageSummary(p)+'</small></button>').join('')+'</div>':'')+'</div>'+
+ '</div>'+
+(s.route?sections(c)+'<div class="section"><h3>Along the corridor</h3>'+shown.map(p=>'<button class="projectRow" data-id="'+p.id+'">'+esc(p.name)+'<small>'+stageSummary(p)+'</small></button>').join('')+'</div>':'')+'</div>'+
  '<div class="foot"><button data-act="fit">Fit records</button><button data-act="save">Copy view link</button></div>';
  root.querySelector('.scroll').scrollTop=panelKey==='controls'?sc:0;panelKey='controls'
 }
-function sections(c){
- return '<div class="section"><h3>Sections · All years</h3>'+c.secs.map(([i,area,comment,leads])=>{
- const n=all.filter(p=>p.secs.includes(i)).length;
- return '<details><summary>'+esc(area)+' · '+(n?n+' recorded':'Gap')+(leads.length?' · '+leads.length+' open':'')+'</summary><p class="hint">'+esc(comment)+'</p>'+leads.map(([name,reason,urls])=>'<div class="lead"><b>'+esc(name)+'</b><p>'+esc(reason)+'</p>'+urls.map(link).join(' ')+'</div>').join('')+'</details>'
- }).join('')+'</div>'
-}
+
 function details(p){
  const fresh=panelKey!==p.id;panelKey=p.id;
  function people(k){return p[k].map(a=>'<div class="pair"><button class="link" data-person="'+esc(a[0])+'" data-role="'+k+'">'+esc(a[0])+'</button><small>'+esc(uniq(a.slice(1)).join(' · '))+'</small></div>').join('')||'<p class="hint">Unconfirmed in this record</p>'}
@@ -556,8 +569,9 @@ function update(refit=false){
  shown=all.filter(p=>match(p));
  if(selected&&!shown.includes(project(selected)))selected='';
  if(spot.length)spot=spot.filter(id=>shown.includes(project(id)));
- const n=corridors().length,title=s.route?rte(s.route).name:s.region+' · '+n+' corridors';
- $('status').innerHTML='<strong>'+esc(title)+'</strong><span>'+shown.length+' investment'+(shown.length===1?'':'s')+' · '+rng()+'</span>';
+ const n=corridors().length,title=s.route?[rte(s.route).name,sectionFor(rte(s.route),s.section)?.[1]].filter(Boolean).join(' · '):s.region+' · '+n+' corridors';
+ const gap=s.section&&!profileRecords(rte(s.route),s.section).length;
+ $('status').innerHTML='<strong>'+esc(title)+'</strong><span>'+(gap?'Evidence gap · 2016–2026':countOf(shown.length,'investment')+' · '+rng())+'</span>';
  panel();timeline();if(refit)fitArea();draw()
 }
 const showSheet=()=>$('stage').classList.add('open'),closeSheet=()=>$('stage').classList.remove('open');
@@ -577,18 +591,20 @@ function openProject(id,focus=false){
  if(focus){fit(p.xy,8)}
 }
 function change(k,v){
+ if(k==='profileArea'){profileSection=v;profileYear=0;refreshProfile('[data-field="profileArea"]');return}
+ if(k==='region'||k==='route')s.section='';
  if(k==='compare'){compareBy=Number(v);analysis();$('page').querySelector('[data-field="compare"]').focus({preventScroll:true});return}
  stop();selected='';
- spot=[];if(['region','view','route','type','group'].includes(k))panelKey='';if(k==='region')s.route=0;
+ spot=[];if(['region','view','route','section','type','group'].includes(k))panelKey='';if(k==='region')s.route=0;
  if(k==='group'||k==='view')s.party='';
  s[k]=k==='route'||k==='group'?Number(v):v;
- update(k==='route'||k==='region')
+ update(k==='route'||k==='region'||k==='section')
 }
 
 function histogram(){
  const bins=Array.from({length:11},()=>0);
  for(const p of all){
-  if(!inScope(p)||(s.route&&!p.c.includes(s.route))||(s.region!=='Africa'&&!p.c.some(n=>rte(n).region===s.region))||(s.type&&p.type!==s.type)||(s.work&&p.work!==s.work)||(role()&&s.party&&!vals(p).includes(s.party)))continue;
+  if(!inScope(p)||(s.section&&!p.secs.includes(s.section))||(s.route&&!p.c.includes(s.route))||(s.region!=='Africa'&&!p.c.some(n=>rte(n).region===s.region))||(s.type&&p.type!==s.type)||(s.work&&p.work!==s.work)||(role()&&s.party&&!vals(p).includes(s.party)))continue;
   for(const [year] of p.events)if(!s.stage||stageAt(p,year)===s.stage)bins[year-2016]++;
  }
  const top=Math.max(1,...bins);
@@ -599,6 +615,7 @@ function histogram(){
  });
  const count=bins[s.year-2016];
  $('milestones').innerText=count+(count===1?' milestone in ':' milestones in ')+s.year;
+ return bins
 }
 function timeline(){
  $('play').innerHTML=timer?svg('M8 5v14m8-14v14',3):'<svg viewBox="0 0 24 24" fill="white"><path d="M6 3l15 9-15 9z"/></svg>';
@@ -615,22 +632,247 @@ function play(){
 }
 function show(next){
  stop();const prev=page;page=next;
+ if(prev==='Profile'&&page!=='Profile'&&new URLSearchParams(location.hash.slice(1)).has('profile')){
+  try{history.pushState(null,'',page==='Map'?'#'+mapParams(false):'#'+page.toLowerCase())}catch{}
+ }
+ if(page!=='Profile'&&['#overview','#analysis','#dataset','#methods'].includes(location.hash)){
+  try{history.replaceState(null,'',page==='Map'?'#'+mapParams(false):'#'+page.toLowerCase())}catch{}
+ }
+ const tab=page==='Profile'?'Overview':page;
  if(page==='Analysis'&&prev!=='Analysis'){useSelection=false;compareBy=defaults.group}
  $('stage').hidden=page!=='Map';$('page').hidden=page==='Map';
- document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===tab);if(b.dataset.page===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('matches').hidden=true;$('search').value='';window.scrollTo(0,0);
- if(page==='Map'){map.invalidateSize({pan:false});update();return}
+ if(page==='Map'){
+  if(!map){initMap();update();fitInitial();boot=false;draw()}
+  else{map.invalidateSize({pan:false});update()}
+  return
+ }
  if(motion()&&page!==prev)$('page').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
  shown=all.filter(p=>match(p));if(prev!=='Dataset')datasetQ='';
- if(page==='Dataset')dataset();else if(page==='Analysis')analysis();else if(page==='Overview')overview();else methods()
+ if(page==='Dataset')dataset();else if(page==='Analysis')analysis();else if(page==='Overview')overview();else if(page==='Profile'){
+  profile();$('page').querySelector('.profile h2').focus({preventScroll:true})
+ }else methods()
 }
 function stats(arr){return '<div class="statrow">'+arr.map(([n,t])=>'<span><strong>'+n+'</strong>'+t+'</span>').join('')+'</div>'}
-function overview(){
- $('page').innerHTML='<div class="pagetop"><div><h2>International trade corridors</h2><p>Select a route to see its infrastructure and the investments documented along it. Each entry links to the authority or study used to identify the corridor.</p></div><div class="action"><button data-page="Methods">Sources &amp; method</button><button data-page="Map" class="primary">Return to map</button></div></div>'+
- stats([[geo.corridors.length,'Selected corridors'],[all.length,'Investment records'],[all.filter(p=>p.type==='Railway').length,'Rail investments'],[geo.ports.length,'Reference seaports'],[new Set(all.flatMap(p=>p.sources.map(s=>s[1]))).size,'Source links']])+
- '<p>2016–2026 · All records. Gap flags a corridor with at least one section without recorded investment. Select a corridor and expand Sections to see open leads. The same investment can serve more than one corridor. Regional headings group routes by geography and can include cross-regional links.</p><div class="overview">'+uniq(geo.corridors.map(c=>c.region)).map(r=>'<div class="section"><h3>'+esc(r)+'</h3>'+geo.corridors.filter(c=>c.region===r).map(c=>{let n=all.filter(p=>p.c.includes(c.i)).length;return '<div class="route"><small>'+c.code+'</small><div><button class="link" data-route="'+c.i+'">'+esc(c.name)+'</button><small>'+esc(c.alias)+' · '+n+(n===1?' investment':' investments')+(c.secs.some(([i])=>!all.some(p=>p.secs.includes(i)))?' · Gap':'')+'</small></div>'+link(c.src)+'</div>'}).join('')+'</div>').join('')+'</div>'
+// A section is a documented link to an investment, never a spatial clip.
+// A package may belong to several sections and several corridors.
+const sectionFor=(c,id)=>c?.secs.find(sec=>sec[0]===id);
+const profileRecords=(c,section='')=>all.filter(p=>p.c.includes(c.i)&&(!section||p.secs.includes(section)));
+const countOf=(n,unit)=>n+' '+unit+(n===1?'':'s');
+function coverage(c){
+ const rows=profileRecords(c);
+ return c.secs.map(([id,area,note,leads])=>({id,area,note,leads,n:rows.filter(p=>p.secs.includes(id)).length}));
 }
-function sub(){return esc([s.route?rte(s.route).name:s.region,rng(),s.type,s.work,label(s.stage),s.party,s.within?'Within selection':''].filter(Boolean).join(' · '))}
+function sectionControls(c){
+ const secs=coverage(c),sec=secs.find(x=>x.id===s.section);
+ return field('Section','section',[['','Whole corridor'],...secs.map(x=>[x.id,x.area+(x.n?'':' · Evidence gap')])])+
+ `<div class="profile-access"><button class="link" data-profile="${c.i}" data-sec="${esc(s.section)}">Corridor profile ${svg('M4 12h16m-6-6 6 6-6 6')}</button>${link(['Corridor source',c.src[1]])}</div>`+
+ (sec&&!sec.n?'<p class="gap-text">Evidence gap · No qualifying record in 2016–2026. The map shows the wider corridor.</p>':'')
+}
+function sectionNotes(x){
+ return `<details class="section-notes"><summary>${esc(x.area)} · ${x.n?x.n+' recorded':'Evidence gap'}${x.leads.length?' · '+x.leads.length+' open':''}</summary>
+ <p class="hint">${esc(x.note)}</p>${x.leads.map(([name,reason,urls])=>`<div class="lead"><b>${esc(name)}</b><p>${esc(reason)}</p>${urls.map(link).join(' ')}</div>`).join('')}</details>`
+}
+function sections(c){
+ return '<div class="section"><h3>Section evidence · All years</h3>'+coverage(c).filter(x=>!s.section||s.section===x.id).map(sectionNotes).join('')+'</div>'
+}
+
+function overview(){
+ const entries=geo.corridors.map(c=>({c,secs:coverage(c),n:profileRecords(c).length}));
+ const gaps=entries.flatMap(({c,secs})=>secs.filter(x=>!x.n).map(x=>({c,...x})));
+ const total=entries.reduce((a,e)=>a+e.secs.length,0);
+ $('page').innerHTML=`<div class="pagetop"><div><h2>Corridor profiles</h2><p>Explore investment by section and year, or open a corridor on the map.</p></div><div class="action"><button data-page="Methods">Sources &amp; method</button><button data-page="Map" class="primary">Return to map</button></div></div>`+
+ stats([[entries.length,'Trade corridors'],[all.length,'Investments'],[all.filter(p=>p.type==='Railway').length,'Rail investments'],[geo.ports.length,'Reference seaports'],[new Set(all.flatMap(p=>p.sources.map(s=>s[1]))).size,'Source links']])+
+ `<details class="gap-index"><summary>${total-gaps.length} of ${total} sections have records <span>${countOf(gaps.length,'evidence gap')}</span></summary>
+ <p>These sections have no qualifying investment in the register for 2016–2026. Investment may exist outside the available evidence. Select a section to read the review notes.</p>
+ ${gaps.map(({c,id,area})=>`<button data-profile="${c.i}" data-sec="${esc(id)}"><b>${esc(area)}</b> · ${esc(c.name)}</button>`).join('')}</details>
+ <p class="index-note">2016–2026 · Investments that serve several corridors appear in each profile and count once in the atlas total.</p>
+ <div class="overview">${uniq(entries.map(e=>e.c.region)).map(r=>`<div class="section"><h3>${esc(r)}</h3>${entries.filter(e=>e.c.region===r).map(({c,n,secs})=>`<div class="route"><small>${esc(c.code)}</small><div>
+ <button class="link" data-profile="${c.i}">${esc(c.name)}</button>
+ <small>${countOf(n,'investment')} · ${countOf(secs.length,'section')}${secs.some(x=>!x.n)?' · <b class="gap-text">Evidence gap</b>':''}</small></div>
+ <button class="quiet" data-route="${c.i}" aria-label="Map ${esc(c.name)}">Map</button></div>`).join('')}</div>`).join('')}</div>`
+}
+
+let profileId=0,profileSection='',profileYear=0;
+function readProfile(params){
+ const id=Number(params.get('profile')),c=Number.isInteger(id)&&id>0&&rte(id);
+ if(!c)return false;
+ profileId=id;profileSection=sectionFor(c,params.get('section'))?.[0]||'';
+ const y=Number(params.get('year'));
+ profileYear=Number.isInteger(y)&&y>=2016&&y<=2026?y:0;
+ return true
+}
+function profileParams(){
+ const params=new URLSearchParams({profile:profileId});
+ if(profileSection)params.set('section',profileSection);
+ if(profileYear)params.set('year',profileYear);
+ return params
+}
+function setProfileHash(push=false){
+ try{history[push?'pushState':'replaceState'](null,'','#'+profileParams())}catch{}
+}
+function openProfile(id,sec=''){
+ if(page==='Overview')try{history.replaceState(null,'','#overview')}catch{}
+ if(page==='Map')try{history.replaceState(null,'','#'+mapParams())}catch{}
+ profileId=id;profileSection=sectionFor(rte(id),sec)?.[0]||'';
+ profileYear=page==='Map'&&s.route===id&&s.one?s.year:0;
+ setProfileHash(page!=='Profile');show('Profile')
+}
+function mapProfile(id=''){
+ const c=rte(profileId);
+ s={...defaults,route:c.i,region:c.region,section:profileSection,one:!!profileYear,year:profileYear||2026};
+ selected='';spot=[];panelKey='';closeSheet();
+ if(id)openProject(id,true);
+ else{
+  const loaded=!!map;show('Map');
+  if(loaded){if(profileYear&&shown.length)fitResults();else fitArea()}
+ }
+}
+function choosePeriod(y){
+ profileYear=y&&y===profileYear?0:y;
+ refreshProfile('[data-period="'+y+'"]')
+}
+function refreshProfile(focus){
+ setProfileHash();profile();$('page').querySelector(focus)?.focus({preventScroll:true})
+}
+function profileTimeline(rows){
+ const bins=Array.from({length:11},(_,i)=>({year:2016+i,total:0,Financed:0,Construction:0,Completed:0}));
+ for(const p of rows)for(const [y,k] of p.events){bins[y-2016][k]++;bins[y-2016].total++}
+ const max=Math.max(1,...bins.map(b=>b.total));
+ const chosen=bins[profileYear-2016];
+ return `<div class="timeline-heading"><h3>Investment milestones</h3><button data-period="0" aria-pressed="${!profileYear}">All years</button></div>
+ <div class="profile-legend">${stages.map(k=>`<span>${tag(k)}${k==='Financed'?'Financing':k==='Completed'?'Completion':k}${chosen?' <b>'+chosen[k]+'</b>':''}</span>`).join('')}</div>
+ <div class="profile-bars">${bins.map(b=>{
+ const msg=b.year+' · '+countOf(b.total,'milestone')+' · '+stages.map(k=>label(k)+' '+b[k]).join(' · ');
+ return `<button data-period="${b.year}" title="${msg}" aria-label="${msg}" aria-pressed="${profileYear===b.year}" ${b.total||profileYear===b.year?'':'disabled'}>
+ <span class="column"><b>${b.total||'–'}</b>${stages.slice().reverse().map(k=>b[k]?`<i style="height:${b[k]*78/max}%;background:${colour(k)}"></i>`:'').join('')}</span>
+ <span class="bar-year"><span>20</span>${b.year%100}</span></button>`
+ }).join('')}</div>
+ <p class="chart-caption">${chosen?'The key shows milestone counts for '+profileYear+'.':'Select a year to see its milestones.'} One investment can have several milestones in a year.</p>`
+}
+
+function profileEntry(p){
+ const events=p.events.filter(e=>!profileYear||e[0]===profileYear);
+ const stage=stageAt(p,profileYear||2026);
+ const people=k=>p[k].map(a=>esc(a[0])+' ('+esc(a[1])+')').join(' · ')||'Unconfirmed';
+ return `<details class="entry"><summary>${symbol(p.type)}<span><b>${esc(p.name)}</b><small>${esc(p.country)} · ${esc(p.type)}${p.work==='Unclassified'?'':' · '+esc(p.work)}</small></span>
+ <span class="events">${events.map(([y,k])=>`<span>${tag(k)}${y} · ${label(k)}</span>`).join('')}</span></summary>
+ <div class="entry-body"><div class="entry-actions"><strong>${esc(p.id)} · Highest stage through ${profileYear||2026} · ${label(stage)}</strong>
+ <button class="quiet" data-locate="${esc(p.id)}">View on map</button></div>
+ ${events.map(([y,k,t])=>`<p><b>${y} · ${label(k)}</b> ${esc(t)}</p>`).join('')}
+ <dl><dt>Financiers</dt><dd>${people('fund')}</dd><dt>Contractors</dt><dd>${people('build')}</dd><dt>Reported amounts</dt><dd>${p.money.map(a=>esc(amount(a))).join('<br>')||'Unconfirmed'}${p.money.length>1?'<br>Figures may overlap.':''}</dd><dt>Sources</dt><dd>${p.sources.map((v,i)=>link([(i+1)+' · '+v[0],v[1]])).join(' ')}</dd></dl></div></details>`
+}
+function profile(){
+ const c=rte(profileId),secs=coverage(c),sec=secs.find(x=>x.id===profileSection);
+ const full=profileRecords(c),rows=profileRecords(c,profileSection);
+ const visible=rows.filter(p=>!profileYear||p.events.some(e=>e[0]===profileYear))
+ .sort((a,b)=>(profileYear?0:b.events.at(-1)[0]-a.events.at(-1)[0])||a.name.localeCompare(b.name));
+ const milestones=visible.reduce((sum,p)=>sum+p.events.filter(e=>!profileYear||profileYear===e[0]).length,0);
+ const review=sec?[sec]:secs,leads=review.reduce((sum,x)=>sum+x.leads.length,0);
+ const sectionButton=(id,name,n)=>`<button data-section="${esc(id)}" aria-pressed="${id===profileSection}"><span>${esc(name)}</span><b>${n||'Evidence gap'}</b></button>`;
+ const title=sec?sec.area:'Whole corridor';
+ const gap=sec&&!sec.n;
+ const note=gap?'The register has no qualifying record here for 2016–2026. Work may have taken place outside the available evidence.':'No investment has a recorded milestone here in '+profileYear+'.';
+ $('page').innerHTML=`<article class="profile">
+ <div class="profile-head"><div><div class="trail"><button class="link" data-page="Overview">${svg('M20 12H4m6-6-6 6 6 6')} All corridors</button><span>${esc(c.region)} · ${esc(c.code)}</span></div>
+ <h2 tabindex="-1">${esc(c.name)}</h2></div>
+ <div class="action"><button data-act="copyProfile">Copy profile link</button><button class="primary" data-act="mapProfile">View on map ${svg('M4 12h16m-6-6 6 6-6 6')}</button></div></div>
+ <div class="profile-layout"><div class="section-nav">
+ <div class="profile-subhead"><h3>Sections</h3><span>2016–2026</span></div>
+ <div class="section-choices">${sectionButton('','Whole corridor',full.length)}${secs.map(x=>sectionButton(x.id,x.area,x.n)).join('')}</div>
+ <div class="compact-choices">${select('profileArea',[['','Whole corridor · '+full.length],...secs.map(x=>[x.id,x.area+' · '+(x.n||'Evidence gap')])],profileSection,'Profile section')}</div>
+ <p class="chart-caption">Investments spanning sections count once in each section and once in the corridor total.</p></div>
+ <aside class="profile-evidence">
+ <button class="locator" aria-label="Open ${esc(c.name)} on map" data-act="mapProfile"><canvas id="locator" aria-hidden="true"></canvas></button>
+ <div class="mini-caption">${visible.length?'Approximate investment locations':'Corridor context'} · Natural Earth</div>
+ <div class="profile-subhead"><h3>Section evidence</h3>${link(['Corridor source',c.src[1]])}</div>
+ <p class="chart-caption">${leads?countOf(leads,'open lead')+' excluded from the investment counts.':'No open leads listed.'}</p>
+ ${review.map(sectionNotes).join('')}</aside>
+ <div class="profile-main">
+ ${rows.length?`<section class="milestones">${profileTimeline(rows)}</section>`:''}
+ <section class="profile-register">
+ <div class="profile-subhead" aria-live="polite"><h3>${esc(title)} · ${profileYear||'2016–2026'}</h3>
+ <span>${countOf(visible.length,'investment')} · ${countOf(milestones,'milestone')}</span></div>
+ ${visible.length?`<div class="profile-mix">${types.map(t=>[t,visible.filter(p=>p.type===t).length]).filter(([,n])=>n).map(([t,n])=>`<span>${symbol(t)} ${t} <b>${n}</b></span>`).join('')}</div>
+ <div class="finance-note">${visible.filter(p=>p.fund.length).length} with a named financier · ${visible.filter(p=>p.build.length).length} with a named contractor · ${visible.filter(p=>p.money.length).length} with a reported amount</div>
+ <p class="chart-caption">Open an investment for ${profileYear?'that year’s milestones, ':''}finance, contractors and sources. ${profileYear?'Financial details cover the full project.':''}</p>
+ ${visible.map(profileEntry).join('')}`:`<div class="no-profile-rows"><h3>${gap?'Evidence gap':'No recorded milestone'}</h3><p>${note}</p>
+ ${gap?`<h4>Section review</h4><p>${esc(sec.note)}</p><button data-section="">See whole corridor</button>`:'<button data-period="0">Show all years</button>'}</div>`}</section></div></div></article>`;
+ drawLocator(c,visible);
+ if(gap){
+  const detail=$('page').querySelector('.section-notes');
+  detail.querySelector('p').remove();
+  if(sec.leads.length){detail.querySelector('summary').textContent='Open leads';detail.open=true}
+  else detail.remove()
+ }
+}
+
+// Keep a constant corridor extent when comparing sections. Plot only supplied
+// coordinates. The points in c.axis describe bounds, never a path to connect.
+const insetBounds=new WeakMap();
+function insetExtent(f){
+ if(insetBounds.has(f))return insetBounds.get(f);
+ const b=[Infinity,Infinity,-Infinity,-Infinity];
+ function visit(a){
+  if(typeof a[0]==='number'){
+   b[0]=Math.min(b[0],a[0]);b[1]=Math.min(b[1],a[1]);b[2]=Math.max(b[2],a[0]);b[3]=Math.max(b[3],a[1])
+  }else a.forEach(visit)
+ }
+ visit(f.geometry.coordinates);insetBounds.set(f,b);return b
+}
+function profileLocator(){
+ const c=rte(profileId);
+ drawLocator(c,profileRecords(c,profileSection).filter(p=>!profileYear||p.events.some(e=>e[0]===profileYear)))
+}
+function drawLocator(c,records){
+ const canvas=$('locator'),ctx=canvas.getContext('2d');
+ const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,window.devicePixelRatio||1);
+ if(!w||!h||!ctx)return;
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+ const extent=c.axis.flat().concat(profileRecords(c).flatMap(p=>p.xy));
+ const xs=extent.map(a=>a[0]),ys=extent.map(a=>a[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const cos=Math.cos(Math.PI*(y0+y1)/360),scale=Math.min((w-48)/Math.max(.1,(x1-x0)*cos),(h-38)/Math.max(.1,y1-y0));
+ const xy=([x,y])=>[w/2+(x-(x0+x1)/2)*cos*scale,h/2-(y-(y0+y1)/2)*scale];
+ function path(points){
+  ctx.moveTo(...xy(points[0]));
+  for(let i=1;i<points.length;i++)ctx.lineTo(...xy(points[i]))
+ }
+ function trace(coords){
+  if(typeof coords[0][0]==='number')path(coords);
+  else coords.forEach(trace)
+ }
+ ctx.fillStyle='#f9faf7';ctx.strokeStyle='#b8c9c4';ctx.lineWidth=.85;ctx.lineJoin='round';
+ for(const layer of [world.countries,world.disputed]){
+  if(layer===world.disputed)ctx.setLineDash([4,3]);
+  for(const f of layer.features){
+   const b=insetExtent(f);
+   if(b&&(xy([b[0],b[1]])[0]>w||xy([b[2],b[3]])[0]<0||xy([b[0],b[1]])[1]<0||xy([b[2],b[3]])[1]>h))continue;
+   ctx.beginPath();trace(f.geometry.coordinates);if(layer===world.countries)ctx.fill('evenodd');ctx.stroke()
+  }
+ }
+ ctx.setLineDash([]);ctx.lineWidth=1.35;ctx.strokeStyle='#9dafaa';
+ for(const points of [...c.roads,...c.rail]){ctx.beginPath();path(points);ctx.stroke()}
+ ctx.strokeStyle='#176e60';ctx.lineWidth=2.3;ctx.lineCap='round';
+ for(const p of records)if(p.xy.length>1){ctx.beginPath();path(p.xy);ctx.stroke()}
+ ctx.lineWidth=1.3;ctx.strokeStyle='#fff';ctx.fillStyle='#176e60';
+ for(const p of records)if(p.xy.length===1){ctx.beginPath();ctx.arc(...xy(p.xy[0]),3.3,0,Math.PI*2);ctx.fill();ctx.stroke()}
+ const boxes=[];
+ ctx.font='600 12px Atlas, sans-serif';ctx.lineWidth=3.5;ctx.fillStyle='#244e46';
+ for(const name of uniq([...keyCities.filter(n=>c.cities.includes(n)),...c.cities])){
+  if(!geo.cities[name])continue;
+  const [x,y]=xy(geo.cities[name]),width=ctx.measureText(name).width;
+  if(x<4||x>w-4||y<5||y>h-6)continue;
+  const left=x+6+width>w-4?x-width-6:x+6;
+  if(left<3||boxes.some(([a,b,d])=>Math.abs(y-b)<18&&left<a+d+9&&left+width+9>a))continue;
+  boxes.push([left,y,width]);ctx.strokeText(name,left,y+4);ctx.fillText(name,left,y+4);
+  if(boxes.length>=6)break
+ }
+}
+
+
+function sub(){return esc([s.route?rte(s.route).name:s.region,sectionFor(rte(s.route),s.section)?.[1],rng(),s.type,s.work,label(s.stage),s.party,s.within?'Within selection':''].filter(Boolean).join(' · '))}
 // Analysis owns its scope and grouping. Reading a chart never changes the map.
 let useSelection=false, compareBy=1;
 function currentSelection(){
@@ -721,6 +963,12 @@ function bind(){
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.page){show(d.page);return}
+  if(d.profile){openProfile(Number(d.profile),d.sec);return}
+  if(d.section!==undefined){profileSection=d.section;profileYear=0;refreshProfile('[data-section="'+d.section+'"]');return}
+  if(d.period!==undefined){choosePeriod(Number(d.period));return}
+  if(d.locate){mapProfile(d.locate);return}
+  if(d.act==='mapProfile'){mapProfile();return}
+  if(d.act==='copyProfile'){save();return}
   if(d.scope){
    if(useSelection===(d.scope==='map'))return;
    useSelection=d.scope==='map';analysis();
@@ -753,11 +1001,25 @@ function bind(){
    case 'find':{const q=$('search').value;s={...defaults};selected='';show('Dataset');datasetQ=q;dataset();break}
   }
  });
- window.addEventListener('resize',()=>{if(page==='Map'){map.invalidateSize({pan:false});update()}});
+ window.addEventListener('hashchange',()=>{
+  const params=new URLSearchParams(location.hash.slice(1));
+  if(readProfile(params)){show('Profile');return}
+  const name=['Overview','Analysis','Dataset','Methods'].find(n=>location.hash==='#'+n.toLowerCase());
+  if(name){show(name);return}
+  if(!location.hash&&page==='Profile'){show('Map');return}
+  selected='';spot=[];s={...defaults};closeSheet();
+  const pos=restore();show('Map');fitInitial(pos);if(selected)showSheet()
+ });
+ window.addEventListener('resize',()=>{if(page==='Profile')profileLocator();if(page==='Map'){map.invalidateSize({pan:false});update()}});
 }
 async function start(){
  [geo,all,world]=await Promise.all(['data/reference.json','data/investments.json','assets/world.json'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Missing '+url);return r.json()}));
  fnames=uniq(all.flatMap(p=>[...p.fund,...p.build].flatMap(a=>a.slice(0,3)).concat(reviewModes.map(v=>p[v])))).filter(x=>!Object.hasOwn(colours,x)).sort();
- const pos=restore();initMap();bind();update();if(pos)map.setView(pos.slice(0,2),pos[2]);else fitArea();boot=false;draw();if(selected)showSheet();document.fonts?.ready.then(()=>{if(page==='Map')draw()});
+ const pos=restore();bind();
+ const landing=['Overview','Analysis','Dataset','Methods'].find(n=>location.hash==='#'+n.toLowerCase());
+ if(!profileId&&!landing){initMap();update();fitInitial(pos);boot=false;draw();if(selected)showSheet()}
+ if(profileId)show('Profile');
+ else if(landing)show(landing)
+ document.fonts?.ready.then(()=>{if(page==='Map')draw();else if(page==='Profile')profileLocator()});
 }
 start().catch(e=>{console.error(e);$('status').innerHTML='The atlas could not load. <br>Refresh the page to try again.'});
