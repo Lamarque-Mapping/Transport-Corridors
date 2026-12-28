@@ -6,15 +6,21 @@ Mapping by Hugh Lamarque
 
 Explore physical infrastructure and investment along international trade corridors in Africa. The map distinguishes existing networks from investments documented since 2016. Select a symbol to inspect its sources, or use the timeline to see milestones.
 
-**Analysis** opens across all investment records. Choose **Map selection** to analyse the active filters, highlighted group or individual investment. **Dataset** lets you inspect and export filtered records as CSV or GeoJSON. [Download the complete Excel, CSV and QGIS package](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Corridors_Stage_81_Data.zip).
+**Analysis** opens across all investment records. Choose **Map selection** to analyse the active filters, highlighted group or individual investment. **Dataset** lets you inspect and export filtered records as CSV or GeoJSON. [Download the complete Excel, CSV and QGIS package](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Corridors_Stage_91_Data.zip).
 
 ## December 2026 edition
 
-The register covers 895 investments on 140 of 142 sections across 50 corridors. [Road and bridge change](https://lamarque-mapping.github.io/Transport-Corridors/#view=road) covers 465 packages. [Evidence](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#evidence) separates two sections with no records from twelve with one record. The section register and its CSV cover all 142 sections.
+The register covers 895 investments on 140 of 142 sections across 50 corridors. [Road and bridge change](https://lamarque-mapping.github.io/Transport-Corridors/#view=road) covers 465 packages. [Evidence](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#evidence) separates two sections with no records from twelve with one record. The section register and its CSV cover all 142 sections.
+
+### Corridor briefings and contract evidence
+
+[See the stage-by-stage review and limits](STAGES_82-91.md). The atlas now contains 1,257 milestones. Under **Analysis → Corridors**, select two routes and choose **Corridor briefing** for a printable comparison, two maps, milestone counts and downloads that count each investment once. Open [Northern and Central](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#compare=16,17&year=2026&brief=1) or [Lobito and Dar es Salaam](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#compare=20,42&year=2026&brief=1).
+
+In [Connections](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#connections), select **Documented packages only** to see ten specific links between funding and works. Each shows the buyer, instrument, works provider and sources. Broader project associations remain available.
 
 ### Section evidence reviewed on 27 December 2026
 
-[Four additions](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#research?review=Section+additions) bring the register to 895 investments and 1,256 milestones. Three previously empty sections now have an investment. The 353 earlier records missing one or both participant origins remain open.
+[Four additions](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#research?review=Section+additions) brought the previous edition to 895 investments. Three previously empty sections now have an investment. A further review of all 14 sections with zero or one investment did not establish any additional qualifying works.
 
 | Corridor section | What the sources establish | Project |
 | --- | --- | --- |
@@ -24,21 +30,21 @@ The register covers 895 investments on 140 of 142 sections across 50 corridors. 
 | [Niger · 03.1](https://lamarque-mapping.github.io/Transport-Corridors/#profile=3&section=03.1) | Open. Road inventories use different section limits. A dated works record for Agadez–Toureyat or a financing agreement for the dry port could establish coverage. | Excluded |
 | [South Africa · SX3.2](https://lamarque-mapping.github.io/Transport-Corridors/#profile=40&section=SX3.2) | Open. A 2018 study documents repairs to three bridges and 24 culverts on the N10. The works tender dates to 2015. The review found no date for construction or completion within the atlas period. | Excluded |
 
-[81W03](https://lamarque-mapping.github.io/Transport-Corridors/#id=81W03) resolves an additional lead on the northern Dakar–Bamako route. Mali’s monitoring team inspected the RN3 rehabilitation from Kati towards Didiéni. The last dated inspection verified here is March 2021. This contract is separate from the shared urban approach.
+[81W03](https://lamarque-mapping.github.io/Transport-Corridors/#id=81W03) resolves an additional lead on the northern Dakar–Bamako route. Mali’s monitoring team inspected the RN3 rehabilitation from Kati towards Didiéni. The follow-up identified a 2022 completion reported in a 2025 assessment. This contract is separate from the shared urban approach.
 
-Coverage means that at least one qualifying investment is linked to a section, even where it serves only a single site. Shared projects count once in the atlas. The four additions carry reported amounts and named participants. Their values remain outside the 129 comparable project costs because of differences in scope or conflicting estimates.
+Coverage means that at least one qualifying investment is linked to a section, even where it serves only a single site. Shared projects count once in the atlas. The four additions carry reported amounts and named participants. Their values remain outside the 130 comparable project costs because of differences in scope or conflicting estimates.
 
 ### Explore hosts and organisations
 
-[Countries](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#countries) covers 48 host countries and reporting areas. Select a country on the shaded map or in the list and choose a year. Each of the 69 shared investments appears in two host profiles and counts once in the combined figure. [Kenya](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#countries?host=Kenya) has 73 records including joint projects.
+[Countries](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#countries) covers 48 host countries and reporting areas. Select a country on the shaded map or in the list and choose a year. Each of the 69 shared investments appears in two host profiles and counts once in the combined figure. [Kenya](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#countries?host=Kenya) has 73 records including joint projects.
 
-[Organisations](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#organisations) covers 273 financier names and 487 contractor names. Select a participant to compare host areas, origins and other organisations on the same investments. Select a table cell to map its underlying records. [African Development Bank example](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#organisations?name=African+Development+Bank). Records can name groups, subsidiaries or individual joint venture members. Sharing an investment does not establish a direct contract.
+[Organisations](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#organisations) covers 275 financier names and 487 contractor names. Select a participant to compare host areas, origins and other organisations on the same investments. Select a table cell to map its underlying records. [African Development Bank example](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#organisations?name=African+Development+Bank). Records can name groups, subsidiaries or individual joint venture members. Sharing an investment does not establish a direct contract.
 
-[Research](https://lamarque-mapping.github.io/Transport-Corridors/?edition=81#research) shows changes since the 891-record baseline and the remaining evidence gaps. Each view supports CSV downloads. Full-dataset filters can be shared as links. Read the [30-stage plan and results](STAGES_51-80.md).
+[Research](https://lamarque-mapping.github.io/Transport-Corridors/?edition=91#research) shows changes since the 891-record baseline and the outstanding origin checks. Each view supports CSV downloads. Full-dataset filters can be shared as links. Read the [30-stage plan and results](STAGES_51-80.md).
 
 ### Follow railway investments and compare routes
 
-[Railways](https://lamarque-mapping.github.io/Transport-Corridors/#railways) traces 104 investments from 2016 to 2026. There are 73 upgrades, 28 new investments, two mixed packages and one unclassified record. Choose a year and filter by stage, type of work or location evidence. Map the results or download the matching records. For 35 investments the mapped trace can be linked to one or more of 70 historical railway links. The 2013 archive has 228 named links. It cannot establish current operation or precise construction limits.
+[Railways](https://lamarque-mapping.github.io/Transport-Corridors/#railways) traces 104 investments from 2016 to 2026. There are 73 upgrades, 28 new investments, two mixed packages and one unclassified record. Choose a year and filter by stage, type of work or location evidence. Map the results or download the matching records. For 42 investments the mapped trace can be linked to one or more of 77 historical railway links. The 2013 archive has 228 named links. It cannot establish current operation or precise construction limits.
 
 [The Copperbelt approaches](https://lamarque-mapping.github.io/Transport-Corridors/#copperbelt) compares 32 investments on routes inland from Lobito and Dar es Salaam. The western route runs towards Tenke and Kolwezi, the eastern route to New Kapiri Mposhi. Their different endpoints matter when comparing works. [Two gateways to Kigali](https://lamarque-mapping.github.io/Transport-Corridors/#journeys) compares selected works on the Mombasa and Dar es Salaam routes to a common destination.
 
@@ -48,11 +54,11 @@ Coverage means that at least one qualifying investment is linked to a section, e
 
 [Origins](https://lamarque-mapping.github.io/Transport-Corridors/#origins) shows which records lack a participant name, origin or confirmation of an award. Map or export a group for further research. The [financier](https://lamarque-mapping.github.io/Transport-Corridors/#view=financeOrigin) and [contractor](https://lamarque-mapping.github.io/Transport-Corridors/#view=worksOrigin) maps distinguish host-country, other African, external and institutional participation.
 
-Both roles have names in 568 records. At least one financier and one contractor have documented origins in 542 investments (60.6%). The preceding edition had 538 of 891 (60.4%). Of these 542, there are 513 with an origin for every listed participant. The 353 records missing an origin for at least one role include in-house work, unawarded tenders and conflicting accounts. A reported origin can describe a subsidiary, parent group or institution. It does not establish beneficial ownership, the principal lender or the lead contractor.
+Both roles have names in 574 records. At least one financier and one contractor have documented origins in 548 investments (61.2%). The preceding edition had 542 of 895 (60.6%). Of these 548, there are 523 with an origin for every listed participant. The 347 records missing an origin for at least one role include in-house work, unawarded tenders and conflicting accounts. A reported origin can describe a subsidiary, parent group or institution. It does not establish beneficial ownership, the principal lender or the lead contractor.
 
-[Crossings](https://lamarque-mapping.github.io/Transport-Corridors/#crossings) groups 70 investments under 50 crossing or programme headings. Twelve groups have reported one-stop operation. Two have evidence of a joint site or pilot and five have deployment limits or conflicting evidence. Operation remains unverified for 31 groups. These categories describe the evidence available for each group. They do not give live clearance status or establish that both sides provide the same service.
+[Crossings](https://lamarque-mapping.github.io/Transport-Corridors/#crossings) groups 70 investments under 50 crossing or programme headings. Twelve groups have reported one-stop operation. Four have evidence of a joint site or pilot and five have deployment limits or conflicting evidence. Operation remains unverified for 29 groups. These categories describe the evidence available for each group. They do not give live clearance status or establish that both sides provide the same service.
 
-[Dates](https://lamarque-mapping.github.io/Transport-Corridors/#dates) distinguishes each investment’s last recorded milestone from the date its evidence was checked. Of 584 records with a reported amount, [129 have a separately comparable project cost](https://lamarque-mapping.github.io/Transport-Corridors/#costs). Price dates and scope vary. Figures for individual lots, financing and projects may overlap.
+[Dates](https://lamarque-mapping.github.io/Transport-Corridors/#dates) distinguishes each investment’s last recorded milestone from the date its evidence was checked. Of 586 records with a reported amount, [130 have a separately comparable project cost](https://lamarque-mapping.github.io/Transport-Corridors/#costs). Price dates and scope vary. Figures for individual lots, financing and projects may overlap.
 
 ### Review completed 27 December 2026
 

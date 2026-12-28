@@ -771,6 +771,8 @@ function details(p){
  $('panel').innerHTML='<div class="panel-heading"><button data-act="'+(spot.length?'list':'controls')+'" class="link" style="margin-left:0">'+(spot.length?'Back to group':'Map controls')+'</button><button aria-label="Close record" class="icon-button" data-act="back">×</button></div>'+
  '<div class="scroll detail">'+(jy.id===p.id&&pairRoutes().includes(s.route)?journeyEntry(true):'')+(returnAnalysis?'<button class="link return-analysis" data-act="backAnalysis">← Back to '+esc(returnAnalysis.lens)+'</button>':'')+'<div class="kicker">'+symbol(p.type)+esc(p.type)+(p.work==='Unclassified'?'':' · '+esc(p.work))+" · "+origins(p).map(n=>cmd80('host',n,esc(n),'link')).join(' · ')+'</div><h2 class="sideTitle">' +esc(p.name)+'</h2><p class="hint">Highest stage through '+s.year+'<br>'+tag(stage(p))+' '+stageSummary(p)+'</p>'+
  p.c.map(n=>'<button class="link" style="text-align:left;display:block" data-route="'+n+'">'+esc(rte(n).name)+'</button>').join('')+
+ (review91(p,87)?'<div class="section note11"><h3>Delivery follow-up</h3>'+lastLabel40(p)+reviewBody40(review91(p,87))+'</div>':'')+
+ (p.award91?'<details class="section service91"><summary>Documented works package</summary>'+awardNote91(p)+'</details>':'')+
  projectReviews40(p)+archiveNote50(p)+railDetail(p)+moreDetail(p)+((p.recent&&p.checks.length)?'<div class="section note11"><h3>'+esc(p.audit?'Earlier review · '+p.checks[0][0]:p.recent==='New in Round 11'?p.recent:p.checks[0][0])+'</h3><p>'+esc(p.checks[0][1])+'</p></div>':'')+'<div class="section"><h3>Full investment history</h3>'+p.events.map(([y,k,t])=>'<div class="stageDot"><strong>'+tag(k)+y+' · '+label(k)+'</strong><p>'+esc(t)+'</p></div>').join('')+'<p>'+esc(p.note)+' · '+esc(p.id)+'</p></div>'+
  '<div class="section"><h3>Financiers</h3>'+people('fund')+'</div><div class="section"><h3>Contractors</h3>'+people('build')+'</div>'+
  '<div class="section"><h3>Reported amounts</h3>'+(p.money.map(a=>'<div class="pair"><b>'+esc(amount(a))+'</b></div>').join('')||'<p class="hint">No verified amount recorded</p>')+(p.money.length>1?'<p class="hint">Figures may overlap. Read each amount separately.</p>':'')+
@@ -1160,7 +1162,7 @@ function journeyClick(b){
  else document.querySelector('[data-jy="'+act+'"]'+(v?'[data-v="'+v+'"]':''))?.focus({preventScroll:true})
 }
 
-function show(next){
+function show(next){if(next!=='Analysis')briefing91=false;
  stop();const prev=page;page=next;
  if(prev==='Journeys'&&next!=='Journeys'){
   if($('jyDialog')?.open)$('jyDialog').close();
@@ -1237,9 +1239,9 @@ function reviewText81(r){
 function exportSections81(){
  const rows=sectionIndex().map(({c,id,area,note,leads,ids,n,r})=>{
   const s=geo.sparse[id];
-  return [id,area,c.name,n,ids.join(' | '),n===0?'Open':n===1?'One investment':'Multiple investments',r?.date,r?.result,r?.added,r?.note||s?.note||note,r?.next,(r?.urls||s?.urls||[]).join(' | '),leads.map(a=>a[0]).join(' | '),leads.flatMap(a=>a[2].map(z=>z[1])).join(' | '),c.src[1],'https://lamarque-mapping.github.io/Transport-Corridors/#profile='+c.i+'&section='+id]
+  return [id,area,c.name,n,ids.join(' | '),n===0?'Open':n===1?'One investment':'Multiple investments',r?.date,r?.result,r?.added,r?.note||s?.note||note,r?.next,(r?.urls||s?.urls||[]).join(' | '),leads.map(a=>a[0]).join(' | '),leads.flatMap(a=>a[2].map(z=>z[1])).join(' | '),c.src[1],s?.check91?.note||'',(s?.check91?.urls||[]).join(' | '),'https://lamarque-mapping.github.io/Transport-Corridors/#profile='+c.i+'&section='+id]
  });
- export50('Corridor_section_coverage_2016-2026',[['section','area','corridor','investment_count','investment_ids','coverage','section_review_date','result','record_added','evidence','follow_up_or_scope','review_sources','excluded_leads','lead_sources','corridor_source','profile'],...rows])
+ export50('Corridor_section_coverage_2016-2026',[['section','area','corridor','investment_count','investment_ids','coverage','section_review_date','result','record_added','evidence','follow_up_or_scope','review_sources','excluded_leads','lead_sources','corridor_source','follow_up_review','review_links','profile'],...rows])
 }
 function sectionBoard81(){
  const data=sectionIndex(),empty=data.filter(z=>!z.n),one=data.filter(z=>z.n===1),found=data.filter(z=>z.r?.added);
@@ -1273,7 +1275,7 @@ function sectionNotes(x){
  const r=checkedSection(x.id);
 
  return `<details class="section-notes"><summary>${esc(x.area)} · ${countOf(x.n,'investment')}${x.leads.length?' · '+countOf(x.leads.length,'lead'):''}</summary>
- ${r?`<div class="review81">${status81(r)}${reviewText81(r)}</div>`:`<p class="hint">${esc(x.note)}</p>${sparseReview(x.id)}`}${x.leads.map(([name,reason,urls])=>`<div class="lead"><b>${esc(name)}</b><p>${esc(reason)}</p>${urls.map(link).join(' ')}</div>`).join('')}</details>`
+ ${r?`<div class="review81">${status81(r)}${reviewText81(r)}</div>`:`<p class="hint">${esc(x.note)}</p>${sparseReview(x.id)}`}${section91(x.id)}${x.leads.map(([name,reason,urls])=>`<div class="lead"><b>${esc(name)}</b><p>${esc(reason)}</p>${urls.map(link).join(' ')}</div>`).join('')}</details>`
 }
 function sections(c){
  return '<div class="section"><h3>Section evidence · All years</h3>'+coverage(c).filter(x=>!s.section||s.section===x.id).map(sectionNotes).join('')+'</div>'
@@ -1399,7 +1401,7 @@ function profile(){
  <div class="finance-note">${visible.filter(p=>p.fund.length).length} with a named financier · ${visible.filter(p=>p.build.length).length} with a named contractor · ${visible.filter(p=>p.money.length).length} with a reported amount</div>
  <p class="chart-caption">Open an investment for ${profileYear?'that year’s milestones, ':''}finance, contractors and sources. ${profileYear?'Financial details cover the full project.':''}</p>
  ${visible.map(profileEntry).join('')}`:`<div class="no-profile-rows">${gap?'':'<h3>No recorded milestone</h3>'}<p>${note}</p>
- ${gap?`<div class="review81">${status81(checkedSection(sec.id))}${reviewText81(checkedSection(sec.id))}</div><button data-section="">See whole corridor</button> <a class="link" href="#evidence">Section coverage</a>`:'<button data-period="0">Show all years</button>'}</div>`}</section></div></div></article>`;
+ ${gap?`<div class="review81">${status81(checkedSection(sec.id))}${reviewText81(checkedSection(sec.id))}</div>${section91(sec.id)}<button data-section="">See whole corridor</button> <a class="link" href="#evidence">Section coverage</a>`:'<button data-period="0">Show all years</button>'}</div>`}</section></div></div></article>`;
  drawLocator(c,visible);
  if(gap){
   const detail=$('page').querySelector('.section-notes');
@@ -1426,8 +1428,8 @@ function profileLocator(){
  const c=rte(profileId);
  drawLocator(c,profileRecords(c,profileSection).filter(p=>!profileYear||p.events.some(e=>e[0]===profileYear)))
 }
-function drawLocator(c,records){
- const canvas=$('locator'),ctx=canvas.getContext('2d');
+function drawLocator(c,records,canvas=$('locator'),tone='#176e60'){
+ const ctx=canvas.getContext('2d');
  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,window.devicePixelRatio||1);
  if(!w||!h||!ctx)return;
  canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
@@ -1458,9 +1460,9 @@ function drawLocator(c,records){
  ctx.setLineDash([4,3]);ctx.strokeStyle='#657f8d';
  for(const points of c.rail){ctx.beginPath();path(points);ctx.stroke()}
  ctx.setLineDash([]);
- ctx.strokeStyle='#176e60';ctx.lineWidth=2.3;ctx.lineCap='round';
+ ctx.strokeStyle=tone;ctx.lineWidth=2.3;ctx.lineCap='round';
  for(const p of records)if(p.xy.length>1){ctx.beginPath();for(const line of fragments(p))path(line);ctx.save();if(wider(p))ctx.setLineDash([4,3]);ctx.stroke();ctx.restore()}
- ctx.lineWidth=1.3;ctx.strokeStyle='#fff';ctx.fillStyle='#176e60';
+ ctx.lineWidth=1.3;ctx.strokeStyle='#fff';ctx.fillStyle=tone;
  for(const p of records)if(p.xy.length===1){ctx.beginPath();ctx.arc(...xy(p.xy[0]),3.3,0,Math.PI*2);ctx.fill();ctx.stroke()}
  const boxes=[];
  ctx.font='600 12px Atlas, sans-serif';ctx.lineWidth=3.5;ctx.fillStyle='#244e46';
@@ -1510,14 +1512,14 @@ const listButton=(rows,copy,colour='',cl='link')=>`<button class="${cl}" ${rows.
 function comparisonURL(){
  const u=new URLSearchParams({compare:compareRoutes.join(','),year:throughYear()});
  if(lab.labCountry)u.set('country',lab.labCountry);
- if(lab.labKind)u.set('asset',lab.labKind);
+ if(lab.labKind)u.set('asset',lab.labKind);if(briefing91)u.set('brief','1');
  return u
 }
 function compareLanding(params){
  if(!params.has('compare'))return false;
  const a=uniq(params.get('compare').split(',').map(Number)).filter(n=>Number.isInteger(n)&&n>=1&&n<=geo.corridors.length);
  if(a.length<2||a.length>4)return false;
- compareRoutes=a; const y=+params.get('year');
+ compareRoutes=a;briefing91=a.length===2&&params.get('brief')==='1'; const y=+params.get('year');
  compareThrough=Number.isInteger(y)&&y>=2016&&y<=2026?y:2026;
  const country=params.get('country'),kind=params.get('asset');
  page='Analysis';lens='Corridors';useSelection=false;lab={};
@@ -1525,7 +1527,7 @@ function compareLanding(params){
  if(kind&&all.some(p=>p.type===kind||subject(p)===kind))lab.labKind=kind;
  show('Analysis');return true
 }
-function compareFrom(n){
+function compareFrom(n){briefing91=false;
  const others=compareRoutes.filter(v=>v!==n);
  compareRoutes=n?[n,others[0]||(n===16?17:16)]:[16,17];
  lab={};useSelection=false;compareThrough=2026;page='Analysis';lens='Corridors';show('Analysis')
@@ -1562,7 +1564,7 @@ function comparison(records){
  const title=`<div class="compare-cards" style="--cols:${cols}">${groups.map(({c,list},i)=>`<section style="--r:${comparisonPalette[i]}"><button class="link c-title" data-profile="${c.i}">${esc(c.name)}</button><div>${listButton(list,`<strong>${list.length}</strong> investments`)} <span>${list.filter(p=>shared.includes(p)).length} shared</span></div><div class="stripe">${stages.map(st=>`<i title="${esc(label(st))}" style="flex:${list.filter(p=>stageAt(p,year)===st).length};background:${colour(st)}"></i>`).join('')}</div></section>`).join('')}</div>`;
  return `<div class="compare-area" style="--cols:${cols}">
  ${journeyEntry()}
- <div class="compare-summary"><div><strong>${rows.length}</strong> distinct investments <span>·</span> ${listButton(shared,shared.length+' on multiple routes')} </div><div class="action">${listButton(rows,'Map all')}<button data-act="comparisonCsv">CSV</button>${useSelection?'':'<button data-act="shareCompare">Copy comparison</button>'}</div></div>
+ <div class="compare-summary"><div><strong>${rows.length}</strong> distinct investments <span>·</span> ${listButton(shared,shared.length+' on multiple routes')} </div><div class="action">${listButton(rows,'Map all')}${groups.length===2&&rows.length?'<button class="primary" data-brief="open">Corridor briefing</button>':''}<button data-act="comparisonCsv">CSV</button>${useSelection?'':'<button data-act="shareCompare">Copy comparison</button>'}</div></div>
  ${title}
  <div class="stage-key">${stages.map(k=>`<span>${tag(k)}${label(k)}</span>`).join('')}<span>${total} route entries · ${total-rows.length} duplicate appearances removed</span></div>
  <div class="matrix-section"><h3>Delivery and evidence</h3><p>Each bar shows a share of the investments recorded on that corridor through ${year}. Select a number to see those investments.</p>
@@ -1667,13 +1669,13 @@ function analysisAction(d){
  if(d.act==='shareCompare'){save();return true}
  if(d.act==='backAnalysis'&&returnAnalysis){
   const keep=returnAnalysis;returnAnalysis=null;
-  s=keep.s;selected=keep.selected;spot=keep.spot;lab=keep.lab;useSelection=keep.useSelection;lens=keep.lens;
+  s=keep.s;selected=keep.selected;spot=keep.spot;lab=keep.lab;useSelection=keep.useSelection;lens=keep.lens;briefing91=!!keep.briefing91;
   page='Analysis';show('Analysis');window.scrollTo(0,keep.top);return true
  }
  return false
 }
 function backToReport(){
- returnAnalysis={s:{...s},selected,spot:[...spot],lab:{...lab},useSelection,lens,top:window.scrollY};
+ returnAnalysis={briefing91,s:{...s},selected,spot:[...spot],lab:{...lab},useSelection,lens,top:window.scrollY};
 }
 
 
@@ -1691,13 +1693,14 @@ function roadIndex(c){
 // Link the investment population to the historical archive without filling missing geometry.
 const option50=(title,vals)=>[['',title],...uniq(vals).sort().map(v=>[v,v])];
 const operation50=p=>p.checks50?.find(r=>r.category==='operation');
-const audit50=p=>p.checks80?.[0]||p.checks50?.find(r=>r.stage>=42&&r.stage<=44);
+const audit50=p=>p.reviews91?.find(t=>t.stage<=84)||p.checks80?.[0]||p.checks50?.find(r=>r.stage>=42&&r.stage<=44);
 Object.assign(colours,{'Operation reported':'#176a59','Joint site or pilot':'#386990','Deployment limits':'#9e6124','Unverified':'#849295','Both roles, partial origins':'#528c79','Origin needed':'#91699d','Contractor needed':'#3e6990','Financier needed':'#ae6523','Neither party named':'#919d9b'});
 function borderFinding50(p){
  const r=operation50(p),b=p.border;
  if(!r)return '';
- return `<p class="oper40">${tag(p.borderEvidence)}<strong>${esc(p.borderEvidence)}</strong></p><p>${esc(r.note)}</p><small>${esc(r.mode)} · ${dated40(r.date)}</small>${sourceLinks40(r)}
- <details class="earlier50"><summary>Facility and earlier reports</summary><p>${esc(b.note)}</p>${b.operation!=='Unknown'?'<p>'+esc(b.operation)+'</p>':''}${sourceLinks40(b)}</details>`
+ return `<p class="oper40">${tag(p.borderEvidence)}<strong>${esc(p.borderEvidence)}</strong></p>${serviceNote91(p)}
+ <details class="earlier50"><summary>Facility and earlier reports</summary><p>${esc(r.note)}</p><small>${esc(r.mode)} · ${dated40(r.date)}</small>${sourceLinks40(r)}
+ <p>${esc(b.note)}</p>${b.operation!=='Unknown'?'<p>'+esc(b.operation)+'</p>':''}${sourceLinks40(b)}</details>`
 }
 const archive50=new Map();
 function cacheLinks50(){
@@ -1827,7 +1830,7 @@ function newMethods(){
 const origins=p=>p.country.split(' · ');
 const pool=()=>useSelection?currentSelection():all;
 const subject=p=>/weigh|axle/i.test(p.name)?'Named weighing facilities':/storage|warehouse|tank farm|silo|cold store/i.test(p.name)?'Named storage facilities':p.type==='Border post'&&/one[ -]stop|OSBP/i.test(p.name)?'Named one-stop posts':'';
-const passesLab=p=>(!lab.labFund||vals(p,'fund',compareBy).includes(lab.labFund))&&(!lab.labBuild||vals(p,'build',compareBy).includes(lab.labBuild))&&(!lab.labCountry||origins(p).includes(lab.labCountry))&&(!lab.labRoute||p.c.includes(+lab.labRoute))&&(!lab.labKind||p.type===lab.labKind||subject(p)===lab.labKind);
+const passesLab=p=>(!lab.labPackage||packageMatch91(p))&&(!lab.labFund||vals(p,'fund',compareBy).includes(lab.labFund))&&(!lab.labBuild||vals(p,'build',compareBy).includes(lab.labBuild))&&(!lab.labCountry||origins(p).includes(lab.labCountry))&&(!lab.labRoute||p.c.includes(+lab.labRoute))&&(!lab.labKind||p.type===lab.labKind||subject(p)===lab.labKind);
 const examined=()=>pool().filter(passesLab);
 function mapBar(roleKey,party){
  const limited=examined();
@@ -1872,6 +1875,7 @@ function options(key,items,title){
  return select(key,[['',title],...items.map(t=>Array.isArray(t)?t:[t,t])],lab[key]||'',title)
 }
 function connections(records,through){
+ if(lab.labPackage)return awards91(records);
  const named=records.filter(p=>known(p,'fund')&&known(p,'build'));
  const pairs=graph(records,'pairs',Infinity).filter(([k])=>{const [f,b]=JSON.parse(k);return (!lab.labFund||lab.labFund===f)&&(!lab.labBuild||lab.labBuild===b)});
  const countries=graph(records,'country',Infinity),routes=graph(records,'corridor',Infinity);
@@ -1879,7 +1883,7 @@ function connections(records,through){
  const cohort=Array.from({length:through-2015},(_,i)=>[2016+i,records.filter(p=>p.events[0][0]===2016+i)]);
  const peak=Math.max(1,...cohort.map(([,r])=>r.length));
  return stats([[records.length,'Investments'],[named.length,'Both roles named'],[pairs.length,'Distinct pairings'],[countries.length,'Host countries'],[routes.length,'Corridors']])+
- `<div class="cohort"><div><h3>First recorded milestone</h3><p>One observation per investment. Years reflect the available evidence and can differ from the start of work.</p></div><div class="columns">${cohort.map(([y,r])=>`<button ${r.length?setAttr(r):'disabled'} aria-label="Map ${r.length} investments first recorded in ${y}"><b>${r.length}</b><i style="height:${r.length/peak*57}px"></i><span>${y}</span></button>`).join('')}</div></div>
+ `${awards91(records)}<div class="cohort"><div><h3>First recorded milestone</h3><p>One observation per investment. Years reflect the available evidence and can differ from the start of work.</p></div><div class="columns">${cohort.map(([y,r])=>`<button ${r.length?setAttr(r):'disabled'} aria-label="Map ${r.length} investments first recorded in ${y}"><b>${r.length}</b><i style="height:${r.length/peak*57}px"></i><span>${y}</span></button>`).join('')}</div></div>
  <div class="section"><h3>Financiers and contractors on the same investment</h3><p>Each pair counts once per investment. One investment can involve several pairs. Shared involvement does not establish a direct contract. Pairs with unconfirmed identities at the chosen level are omitted.</p>
  <div class="pairbox">${graphBlock('Financier → contractor',pairs.slice(0,10),true)}${pairs.length>10?graphBlock('Financier → contractor',pairs.slice(10,20),true,pairs[0]?.[1].length):''}</div>
  ${pairs.length>20?`<details><summary>All remaining pairs · ${pairs.length-20}</summary>${graphBlock('Financier → contractor',pairs.slice(20),true,pairs[0][1].length)}</details>`:''}</div>
@@ -1910,10 +1914,10 @@ function evidence(records){
 }
 
 // Evidence dates, work dates, and proposed checks have different meanings.
-const reviewCategories40={members:'Partner evidence',west:'Participant review',east:'Participant review',southnorth:'Participant review',operation:'Border operations',gateways:'Railway scope',borders:'Crossing',route:'Route',status:'Milestone',costs:'Cost',own:'In-house delivery',january:'Tender',march:'Award',named:'Participant origin',named2:'Participant origin',pilot:'Initial review',award20:'Works award',award69:'Works award',partial:'Participant origin',hard:'Unresolved names',fund:'Financing',conflicts:'Conflicting reports',sparse:'Section coverage'};
-const checks40=p=>[...(p.sectionCheck?[{...p.sectionCheck,category:'sparse'}]:[]),...(p.checks80||[]),...(p.checks50||[]),...(p.checks40||[])];
+const reviewCategories40={check82:'Participant origin',check83:'Participant',check84:'Participant',check85:'Package',check86:'Cost',check87:'Delivery',check88:'Alignment',check90:'Freight',members:'Partner evidence',west:'Participant review',east:'Participant review',southnorth:'Participant review',operation:'Border operations',gateways:'Railway scope',borders:'Crossing',route:'Route',status:'Milestone',costs:'Cost',own:'In-house delivery',january:'Tender',march:'Award',named:'Participant origin',named2:'Participant origin',pilot:'Initial review',award20:'Works award',award69:'Works award',partial:'Participant origin',hard:'Unresolved names',fund:'Financing',conflicts:'Conflicting reports',sparse:'Section coverage'};
+const checks40=p=>[...(p.reviews91||[]),...(p.sectionCheck?[{...p.sectionCheck,category:'sparse'}]:[]),...(p.checks80||[]),...(p.checks50||[]),...(p.checks40||[])];
 const check40=(p,k)=>checks40(p).find(r=>r.category===k);
-const costAudit40=p=>p.costReview||check40(p,'costs');
+const costAudit40=p=>review91(p,86)||p.costReview||check40(p,'costs');
 const nextChecks40=p=>checks40(p).filter(x=>x.next&&p.extraEvidence?.next===x.next&&['january','march'].includes(x.category));
 const dated40=v=>{if(!v)return 'Unknown';const t=new Date(v);return Number.isNaN(+t)?esc(v):t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})};
 const sourceLinks40=r=>r?.urls?.length?'<small class="ref40">'+sourcesFor(uniq(r.urls))+'</small>':'';
@@ -1928,13 +1932,13 @@ function reviewBody40(r){
  return '<div class="review40"><strong>'+esc(r.decision)+'</strong><p>'+esc(r.note)+'</p><small>'+[r.mode&&esc(r.mode),r.date&&'Reviewed '+dated40(r.date),r.next&&'Suggested check '+dated40(r.next)].filter(Boolean).join(' · ')+'</small>'+sourceLinks40(r)+'</div>'
 }
 function projectReviews40(p){
- const b=p.border,rs=checks40(p).filter(r=>(!r.next||r.next===p.extraEvidence?.next)&&!['borders','operation'].includes(r.category)&&((!p.checks80&&!p.checks50?.some(z=>[42,43,44].includes(z.stage)))||r.stage||!['named','named2','award20','award69','pilot','fund','partial','conflicts','hard'].includes(r.category)));
+ const b=p.border,rs=checks40(p).filter(r=>(!r.next||r.next===p.extraEvidence?.next)&&!['borders','operation','check85','check87','check90'].includes(r.category)&&((!p.checks80&&!p.checks50?.some(z=>[42,43,44].includes(z.stage)))||r.stage||!['named','named2','award20','award69','pilot','fund','partial','conflicts','hard'].includes(r.category)));
  const info=b?'<section class="section railnote"><h3>'+esc(b.crossing)+' · '+esc(b.side)+'</h3>'+borderFinding50(p)+'<a href="#crossings">Compare crossings →</a></section>':'';
  return info+(rs.length?'<section class="section rev40"><h3>Latest checks · '+dated40(latest40(p))+'</h3>'+rs.map(r=>'<details><summary>'+esc(reviewCategories40[r.category]||'Evidence')+' · '+esc(r.decision)+'</summary>'+reviewBody40(r)+'</details>').join('')+'</section>':'')
 }
 function exportChecks40(p){
  const rs=checks40(p),b=p.border;
- return {previous_evidence:p.sectionCheck?'New record':p.checks80?.[0]?.previous||p.priority,paired_in_review:p.checks80?.[0]?.gained?'Yes':'No',evidence_priority:p.priority,clearance_evidence:p.borderEvidence||'',rail_category:p.rail50?.kind||'',rail_geometry:p.rail50?.match||'',archive_rail_links:p.rail50?.archive.join(' | ')||'',crossing_id:b?.crossingId||'',crossing:b?.crossing||'',crossing_side:b?.side||'',crossing_class:b?.decision||'',one_stop_operation:b?.operation||'',crossing_note:b?.note||'',last_milestone_full:fullYear40(p),last_review:latest40(p),proposed_checks:uniq(nextChecks40(p).map(r=>r.next)).join(' | '),review_decisions:rs.map(r=>r.category+' · '+r.decision).join(' | '),latest_review_notes:rs.map(r=>r.category+' · '+r.note).join(' | '),review_sources:uniq(rs.flatMap(r=>r.urls||[])).join(' | '),cost_decision:costAudit40(p)?.decision||'',review_history:rs.length?JSON.stringify(rs):''}
+ return {documented_package:p.award91?JSON.stringify(p.award91):'',freight_review:p.service91?JSON.stringify(p.service91):'',cost_screen:p.costScreen91||'',previous_evidence:p.sectionCheck?'New record':p.previous91||p.checks80?.[0]?.previous||p.priority,paired_in_review:reviewTypes80['New origin pairs'](p)?'Yes':'No',evidence_priority:p.priority,clearance_evidence:p.borderEvidence||'',rail_category:p.rail50?.kind||'',rail_geometry:p.rail50?.match||'',archive_rail_links:p.rail50?.archive.join(' | ')||'',crossing_id:b?.crossingId||'',crossing:b?.crossing||'',crossing_side:b?.side||'',crossing_class:b?.decision||'',one_stop_operation:b?.operation||'',crossing_note:b?.note||'',last_milestone_full:fullYear40(p),last_review:latest40(p),proposed_checks:uniq(nextChecks40(p).map(r=>r.next)).join(' | '),review_decisions:rs.map(r=>r.category+' · '+r.decision).join(' | '),latest_review_notes:rs.map(r=>r.category+' · '+r.note).join(' | '),review_sources:uniq(rs.flatMap(r=>r.urls||[])).join(' | '),cost_decision:costAudit40(p)?.decision||'',review_history:rs.length?JSON.stringify(rs):''}
 }
 function grouped40(ps,key){
  const groups=new Map();
@@ -1990,7 +1994,7 @@ function datesPanel40(records){
  const sorted=sel.slice().sort((a,b)=>fullYear40(a)-fullYear40(b)||a.name.localeCompare(b.name));
  return stats([[unfinished.length,'No completion recorded'],[older.length,'Last report by 2023'],[reviewed.length,'Older records checked'],[revised.length,'Milestones updated'],[records.filter(p=>nextChecks40(p).length).length,'Suggested checks']])+
  `<p class="copy40">The last milestone dates the latest evidence in the full record. The review date tells you when we read that evidence. An old report alone cannot establish delay or continuing work.</p>
- <div class="dategrid40"><section><h3>Last milestone without recorded completion</h3><div class="legend40">${tag('Financed')}Financed ${tag('Construction')}Construction</div>${timeline||'<p>No outstanding records.</p>'}</section>
+ ${reviewList40('Delivery follow-up for older milestones',records.filter(p=>review91(p,87)),p=>reviewBody40(review91(p,87)))}<div class="dategrid40"><section><h3>Last milestone without recorded completion</h3><div class="legend40">${tag('Financed')}Financed ${tag('Construction')}Construction</div>${timeline||'<p>No outstanding records.</p>'}</section>
  <section><h3>What changed in the review?</h3><p>We revisited records last observed by the end of 2023. A later source can confirm work at the same stage.</p>
  ${grouped40(reviewed,p=>check40(p,'status').decision).map(([v,ps])=>listButton(ps,esc(v)+' · '+ps.length,'stage','quiet')).join(' ')}
  <h3>Suggested award checks</h3><p>These are editorial reminders. They do not predict contract awards or schedule automated searches.</p>
@@ -2077,7 +2081,7 @@ function summary80(ps,universe,title){
  return card80(title,'<div class="summary80">'+[[ps.length,'Investments'],[uniq(ps.flatMap(p=>p.c)).length,'Corridors'],[ps.filter(bothOrigins).length,'Both origins'],[ps.filter(p=>p.money.length).length,'With amounts']].map(([n,k])=>'<span><b>'+n+'</b>'+k+'</span>').join('')+'</div>'+strip80(ps)+'<div class="top80"><strong>Investments since 2016</strong><small>Through '+year80()+'</small></div>'+years80(universe)+note80('Select a year to show the highest stage reached by then. Participants and amounts use all available evidence.'))
 }
 const reviewTypes80={
- 'Latest checks':p=>!!p.checks80||!!p.sectionCheck,'Section additions':p=>!!p.sectionCheck,'New origin pairs':p=>p.checks80?.some(x=>x.gained),'New pairs from documents':p=>p.checks80?.some(x=>x.gained&&x.mode==='Document check'),'New pairs from excerpts':p=>p.checks80?.some(x=>x.gained&&x.mode==='Indexed evidence'),'Changed participants':p=>p.checks80?.some(x=>x.changes.some(k=>k==='fund'||k==='build')),'Changed amounts':p=>p.checks80?.some(x=>x.changes.includes('money')),'Changed milestones':p=>p.checks80?.some(x=>x.changes.includes('events')),'Indexed evidence':p=>p.checks80?.some(x=>x.mode==='Indexed evidence'),'Outstanding origins':gap80,'All investments':()=>true
+ 'Latest checks':p=>!!latest91(p),'Section additions':p=>!!p.sectionCheck,'New origin pairs':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.gained),'New pairs from documents':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.gained&&x.mode==='Document check'),'New pairs from excerpts':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.gained&&x.mode==='Indexed evidence'),'Changed participants':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.changes?.some(k=>k==='fund'||k==='build')),'Changed amounts':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.changes?.includes('money')),'Changed milestones':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.changes?.includes('events')),'Indexed evidence':p=>[...(p.reviews91||[]),...(p.checks80||[])].some(x=>x.mode==='Indexed evidence'),'Outstanding origins':gap80,'Documented packages':p=>!!p.award91,'Delivery review':p=>!!review91(p,87),'New alignments':p=>!!review91(p,88)?.changes,'Freight checks':p=>!!p.service91,'Newly paired':p=>p.reviews91?.some(r=>r.gained),'All investments':()=>true
 };
 let active80=[];
 function tools80(ps){
@@ -2088,7 +2092,7 @@ function table80(ps,review=false){
  if(!ps.length)return note80('No records match these filters. Change the year or clear the filters.');
  const rows=ps.slice().sort((p,q)=>evidenceAt(q,year80()).latest[0]-evidenceAt(p,year80()).latest[0]||p.name.localeCompare(q.name,'en'));
  const row=p=>{
-  const r=p.sectionCheck||p.checks80?.[0],ev=evidenceAt(p,year80()).highest;
+  const r=selectedReview91(p),ev=evidenceAt(p,year80()).highest;
   return '<article><button data-insight="'+p.id+'" class="record80">'+symbol(p.type)+'<span>'+esc(p.name)+'<small>'+esc(p.country)+' · '+p.id+'</small></span><span>'+tag(ev[1])+label(ev[1])+' · '+ev[0]+'</span><span>'+esc(p.priority)+'</span></button>'+(review&&r?'<details><summary>'+esc(r.decision)+' · '+esc(r.mode)+'</summary>'+note80(esc(r.note))+sourceLinks40(r)+'</details>':'')+'</article>'
  };
  return card80('Investment records','<div class="records80">'+rows.slice(0,12).map(row).join('')+(rows.length>12?'<details class="more80"><summary>Show '+(rows.length-12)+' more investments</summary><div class="extra80">'+rows.slice(12).map(row).join('')+'</div></details>':'')+'</div>','<small>'+ps.length+' · Select a record for sources</small>')
@@ -2173,21 +2177,21 @@ function matrixCSV80(){
 
 function research80(records){
  const rows=when80(records),mode=lab.labGap80||'Latest checks',ps=rows.filter(reviewTypes80[mode]);
- const gaps=rows.filter(gap80),groups=rank80(gaps,p=>p.c),latest=rows.filter(p=>p.checks80);
+ const gaps=rows.filter(gap80),groups=rank80(gaps,p=>p.c),latest=rows.filter(p=>p.checks80||p.previous91);
  const choice=Object.entries(reviewTypes80).map(([v,f])=>cmd80('review',v,esc(v)+' <b>'+rows.filter(f).length+'</b>','','aria-pressed="'+(mode===v)+'"')).join('');
  const a=rows.filter(bothOrigins).length,b=a-latest.filter(reviewTypes80['New origin pairs']).length-rows.filter(p=>p.sectionCheck&&bothOrigins(p)).length;
  return '<div class="desk80"><div class="pair80">'+card80('Origins since the 891-record baseline',
  '<div class="steps80"><div><strong>'+b+'</strong><span>Previously paired</span></div><b>→</b><div><strong>'+a+'</strong><span>Now paired</span></div><div><strong>'+gaps.length+'</strong><span>Still missing</span></div></div>'+
  note80('Paired means at least one financier and one contractor have documented origins. Either role may cover a wider programme or a single component. The baseline excludes new investments. This selection includes '+rows.filter(p=>p.sectionCheck).length+' section additions and '+latest.filter(reviewTypes80['New origin pairs']).length+' newly paired existing records.')+
- bars80(rank80(rows.filter(p=>p.sectionCheck||p.checks80),p=>[(p.sectionCheck||p.checks80[0]).mode]),'',4)+note80('Document checks use the source itself. Indexed evidence uses search excerpts. Record reviews reassess existing material.'))+
+ bars80(rank80(rows.filter(latest91),p=>[latest91(p).mode]),'',4)+note80('Document checks use the source itself. Indexed evidence uses search excerpts. Register screens and record reviews reassess existing material.'))+
  card80('Missing participant origins',bars80(groups,'needs',6,k=>rte(k).name,()=>'#996038')+note80('Ranked by investments missing either origin. A project can appear on multiple corridors. For sections with no records, see <a href="#evidence">section coverage</a>.'),toMap80(gaps,'Map missing origins','priority','link'))+'</div>'+
  '<div class="choose80" aria-label="Filter evidence">'+choice+'</div>'+tools80(ps)+note80('Categories overlap. Changes to amounts include individual contracts and loans. Open a finding underneath a record to inspect the evidence.')+table80(ps,true)+'</div>'
 }
 function csv80(){
  const header=['id','investment','hosts','infrastructure','through','stage','stage_year','corridors','financiers','contractors','amounts','comparable_cost','coverage','previous_coverage','new_pair','review_method','finding','review_sources','investment_sources'];
  export50('Corridors_'+lens+'_'+year80(),[header,...active80.map(p=>{
- const e=evidenceAt(p,year80()).highest,r=p.sectionCheck||p.checks80?.[0],parts=k=>p[k].map(a=>a[0]+' ('+a[1]+')').join(' | ');
- return [p.id,p.name,p.country,p.type,year80(),e[1],e[0],p.c.map(n=>rte(n).name).join(' | '),parts('fund'),parts('build'),p.money.join(' | '),figure(p)?.text,p.priority,p.sectionCheck?'New record':r?.previous||p.priority,r?.gained?'Yes':'No',r?.mode,r?.note,r?.urls.join(' | '),p.sources.map(x=>x[1]).join(' | ')]
+ const e=evidenceAt(p,year80()).highest,r=selectedReview91(p),parts=k=>p[k].map(a=>a[0]+' ('+a[1]+')').join(' | ');
+ return [p.id,p.name,p.country,p.type,year80(),e[1],e[0],p.c.map(n=>rte(n).name).join(' | '),parts('fund'),parts('build'),p.money.join(' | '),figure(p)?.text,p.priority,p.sectionCheck?'New record':p.previous91||p.checks80?.[0]?.previous||p.priority,reviewTypes80['New origin pairs'](p)?'Yes':'No',r?.mode,r?.note,r?.urls.join(' | '),p.sources.map(x=>x[1]).join(' | ')]
  })])
 }
 function set80(k,v){
@@ -2228,18 +2232,18 @@ function quick80(term){
 }
 
 
-const deepViews40={'#evidence':'Evidence','#railways':'Railways','#crossings':'Crossings','#dates':'Dates','#costs':'Costs','#origins':'Origins'};
+const deepViews40={'#connections':'Connections','#evidence':'Evidence','#railways':'Railways','#crossings':'Crossings','#dates':'Dates','#costs':'Costs','#origins':'Origins'};
 function deepLink40(){
  const tab=deepViews40[location.hash];if(!tab)return false;
  if(tab==='Evidence')coverageTab=initialCoverage;
  page='Analysis';lens=tab;useSelection=false;lab={};compareBy=defaults.group;show('Analysis');return true
 }
 function links40(){
- return '<div class="links40"><a href="#countries">Country profiles</a><a href="#organisations">Organisations</a><a href="#research">Recent research</a><a href="#journeys">Routes to Kigali</a><a href="#copperbelt">Copperbelt</a><a href="#railways">Railways</a><a href="#crossings">Border crossings</a><a href="#dates">Milestone dates</a><a href="#costs">Project costs</a></div>'
+ return '<div class="links40"><a href="#compare=16,17&year=2026&brief=1">Northern and Central briefing</a><a href="#compare=20,42&year=2026&brief=1">Copperbelt briefing</a><a href="#connections">Works packages</a><a href="#countries">Country profiles</a><a href="#organisations">Organisations</a><a href="#research">Recent research</a><a href="#journeys">Routes to Kigali</a><a href="#copperbelt">Copperbelt</a><a href="#railways">Railways</a><a href="#crossings">Border crossings</a><a href="#dates">Milestone dates</a><a href="#costs">Project costs</a></div>'
 }
 
 function hubHash80(){return Object.values(hubViews80).includes(location.hash.slice(1).split('?')[0])}
-function analysis(){
+function analysis(){if(lens!=='Corridors')briefing91=false;
  sets=[];
  if(hubHash80()&&!isHub80())try{history.replaceState(null,'','#analysis')}catch{}
 
@@ -2249,11 +2253,12 @@ function analysis(){
  if(lens==='Corridors'&&location.hash.startsWith('#compare='))try{history.replaceState(null,'',useSelection?'#analysis':'#'+comparisonURL())}catch{}
 
  sync80();const selection=currentSelection(),base=useSelection?selection:all,records=base.filter(passesLab),through=useSelection?s.year:defaults.year;
+ if(lens==='Corridors'&&briefing91&&compareRoutes.length===2){$('page').innerHTML=briefingView91(records);paint91();return}
  const scopeButton=(key,title,count,on)=>'<button data-scope="'+key+'" aria-pressed="'+on+'">'+title+' <span>'+count+'</span></button>';
  const caption=useSelection?((selected?esc(project(selected).name)+' · ':spot.length?'Selected group · ':'')+sub()):'All Africa · 2016–2026';
  const sections={Countries:['Investment by host area',countries80],Organisations:['Organisation profiles',organisations80],Participation:['Who finances and who builds?',participation],Origins:['Where are participants based?',originPanel],Railways:['Rail investment over time',railPanel50],Connections:['Who works together?',connections],Corridors:['Compare corridors',comparison],Crossings:['Border crossings',crossingPanel40],Dates:['Milestones and review dates',datesPanel40],Costs:['What do projects cost?',costs],Evidence:['What can we verify?',evidence],Research:['Evidence and changes',research80]};
  const canGroup=['Participation','Connections'].includes(lens);
- const roleFilters=lens==='Connections'?`<div class="role-filters">${options('labFund',uniq(base.flatMap(p=>vals(p,'fund',compareBy))).sort(),'All financiers')}${options('labBuild',uniq(base.flatMap(p=>vals(p,'build',compareBy))).sort(),'All contractors')}</div>`:'';
+ const roleFilters=lens==='Connections'?`<div class="role-filters">${select('labPackage',[['','All shared projects'],['linked','Documented packages only']],lab.labPackage||'','Connection evidence')}${options('labFund',uniq(base.flatMap(p=>vals(p,'fund',compareBy))).sort(),'All financiers')}${options('labBuild',uniq(base.flatMap(p=>vals(p,'build',compareBy))).sort(),'All contractors')}</div>`:'';
  const opts=[options('labCountry',uniq(base.flatMap(origins)).sort(),'All host countries'),options('labRoute',geo.corridors.filter(c=>base.some(p=>p.c.includes(c.i))).map(c=>[c.i,c.name]),'All corridors'),options('labKind',[...types.filter(t=>base.some(p=>p.type===t)),...uniq(base.map(subject).filter(Boolean))],'All asset types')];
  if(isHub80())opts.push(select('labYear80',timeOptions().filter(([n])=>n<=through),year80(),'Evidence through year'));
  if(lens==='Railways')opts[2]=select('labRail',option50('All railway works',base.filter(p=>p.rail).map(p=>p.rail50.kind)),lab.labRail||'','Select railway works');
@@ -2289,7 +2294,7 @@ const cache80=new WeakMap();function indexText(p){if(!cache80.has(p))cache80.set
 function matches(p,q){return norm(q).split(' ').every(t=>indexText(p).includes(t))}
 function tableRows(){return shown.filter(p=>matches(p,datasetQ)).sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name))}
 function dataset(){
- $('page').innerHTML='<div class="pagetop"><div><h2>Investment records</h2><p>'+sub()+'</p></div><div class="action"><button data-act="clear">Clear filters</button><button data-act="geo">GeoJSON</button><button data-act="export" class="primary">Download CSV</button></div></div><div class="action"><input type="search" id="dq" value="'+esc(datasetQ)+'" aria-label="Filter records" placeholder="Search these records"><b id="dc"></b><a class="fullpack" href="downloads/African_Corridors_Stage_81_Data.zip" download>Full atlas · Excel and GIS (ZIP)</a></div><p>The year beside each stage dates the latest evidence for that stage. A later milestone is shown separately. Open a record for its full history, amounts and sources. Both exports include all milestones. GeoJSON preserves separate lines and approximate reference points.</p><div class="datawrap"><div class="dataRow heading"><span>Investment</span><span>Country</span><span>Highest stage</span><span>Financiers</span><span>Contractors</span><span>Reported amounts</span></div><div id="rows"></div></div>';
+ $('page').innerHTML='<div class="pagetop"><div><h2>Investment records</h2><p>'+sub()+'</p></div><div class="action"><button data-act="clear">Clear filters</button><button data-act="geo">GeoJSON</button><button data-act="export" class="primary">Download CSV</button></div></div><div class="action"><input type="search" id="dq" value="'+esc(datasetQ)+'" aria-label="Filter records" placeholder="Search these records"><b id="dc"></b><a class="fullpack" href="downloads/African_Corridors_Stage_91_Data.zip" download>Full atlas · Excel and GIS (ZIP)</a></div><p>The year beside each stage dates the latest evidence for that stage. A later milestone is shown separately. Open a record for its full history, amounts and sources. Both exports include all milestones. GeoJSON preserves separate lines and approximate reference points.</p><div class="datawrap"><div class="dataRow heading"><span>Investment</span><span>Country</span><span>Highest stage</span><span>Financiers</span><span>Contractors</span><span>Reported amounts</span></div><div id="rows"></div></div>';
  $('dq').oninput=e=>{datasetQ=e.target.value;table()};table()
 }
 function table(){
@@ -2350,6 +2355,8 @@ function bind(){
   if(!e.target.closest('.header-search'))$('matches').hidden=true;
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.brief){if(['back','open'].includes(d.brief))openBrief91(d.brief==='open');else exportBrief91(d.brief);return}
+  if(d.awardcsv){packageCSV91();return}
   if(d.coverage){switchCoverage81(d.coverage);return}
   if(d.act==='coverageCSV'){exportSections81();return}
   if(d.hub){click80(b);return}
@@ -2379,7 +2386,7 @@ function bind(){
   if(d.locate){mapProfile(d.locate);return}
   if(d.act==='mapProfile'){mapProfile();return}
   if(d.act==='copyProfile'){save();return}
-  if(d.lens){if(d.lens==='Evidence')coverageTab=initialCoverage;if(d.lens!==lens){for(const k of Object.keys(bind80))if(k.endsWith('80'))delete lab[k];if(d.lens==='Corridors'){if(lab.labRoute)compareRoutes=[+lab.labRoute,compareRoutes.find(n=>n!==+lab.labRoute)];delete lab.labRoute;compareThrough=useSelection?s.year:2026}delete lab.labFund;delete lab.labBuild;delete lab.labCurrency;delete lab.labPost;delete lab.labOp;delete lab.labLast;delete lab.labRail;delete lab.labForm;delete lab.labTick;delete lab.labWork50;delete lab.labQueue;if(d.lens==="Railways")delete lab.labKind}lens=d.lens;analysis();$('page').querySelector('[data-lens="'+lens+'"]').focus({preventScroll:true});return}
+  if(d.lens){if(d.lens==='Evidence')coverageTab=initialCoverage;if(d.lens!==lens){for(const k of Object.keys(bind80))if(k.endsWith('80'))delete lab[k];if(d.lens==='Corridors'){if(lab.labRoute)compareRoutes=[+lab.labRoute,compareRoutes.find(n=>n!==+lab.labRoute)];delete lab.labRoute;compareThrough=useSelection?s.year:2026}delete lab.labFund;delete lab.labBuild;delete lab.labCurrency;delete lab.labPackage;delete lab.labPost;delete lab.labOp;delete lab.labLast;delete lab.labRail;delete lab.labForm;delete lab.labTick;delete lab.labWork50;delete lab.labQueue;if(d.lens==="Railways")delete lab.labKind}lens=d.lens;analysis();$('page').querySelector('[data-lens="'+lens+'"]').focus({preventScroll:true});return}
   if(d.set){mapSet(sets[Number(d.set)],d.colour);return}
   if(d.insight){openProject(d.insight,true);return}
   if(d.act==='clearLab'){lab={};compareThrough=useSelection?s.year:2026;analysis();return}
@@ -2429,10 +2436,119 @@ function bind(){
   selected='';spot=[];s={...defaults};closeSheet();
   const pos=restore();show('Map');fitInitial(pos);if(selected)showSheet()
  });
- window.addEventListener('resize',()=>{if(page==='Analysis'&&lens==='Railways')drawRail50();if(page==='Journeys'){if(!journeySmall()&&(!$('jyInfo').children.length||$('jyDialog').open))journeyPage();else journeyDraw()}if(page==='Profile')profileLocator();if(page==='Map'){map.invalidateSize({pan:false});update()}});
+ window.addEventListener('beforeprint',paint91);window.addEventListener('afterprint',paint91);
+ window.addEventListener('resize',()=>{paint91();if(page==='Analysis'&&lens==='Railways')drawRail50();if(page==='Journeys'){if(!journeySmall()&&(!$('jyInfo').children.length||$('jyDialog').open))journeyPage();else journeyDraw()}if(page==='Profile')profileLocator();if(page==='Map'){map.invalidateSize({pan:false});update()}});
 }
+
+// A briefing is a snapshot of the filtered comparison, with a unique row per ID.
+let briefing91=false;
+function openBrief91(on){
+ briefing91=on;
+ if(!useSelection)try{history.replaceState(null,'','#'+comparisonURL())}catch{}
+ analysis();window.scrollTo(0,0);
+ $('page').querySelector(on?'#brief91 h2':'[data-brief="open"]')?.focus({preventScroll:true})
+}
+function paint91(){
+ if(!$('brief91'))return;
+ const {groups}=compareRows(examined());
+ for(const [i,{c,list}]of groups.entries()){
+  const canvas=$('map91-'+i);
+  if(canvas)drawLocator(c,list,canvas,comparisonPalette[i])
+ }
+}
+function briefingView91(records){
+ const {rows,shared,groups}=compareRows(records),year=throughYear();
+ const years=Array.from({length:year-2015},(_,i)=>2016+i);
+ const times=groups.map(g=>years.map(y=>g.list.reduce((a,p)=>a+p.events.filter(e=>e[0]===y).length,0)));
+ const max=Math.max(1,...times.flat());
+ const line=(left,right)=>`<div class="bline91"><span>${left}</span><b>${right}</b></div>`;
+ const best=(ps,role)=>rank80(ps,p=>p[role].filter(x=>x[0]&&x[0]!=='Unconfirmed').map(x=>x[0])).slice(0,2).map(([k,a])=>line(esc(k),a.length)).join('')||'<span>None identified</span>';
+ function card({c,list},i){
+  const values=list.map(figure).filter(Boolean).map(f=>f.usd).sort((a,b)=>a-b);
+  const mid=values.length>>1,med=values.length%2?values[mid]:(values[mid-1]+values[mid])/2;
+  const n=list.length,t=times[i];
+  const sample=list.slice().sort((a,b)=>Number(!!b.award91)-Number(!!a.award91)|| (figure(b)?.usd||0)-(figure(a)?.usd||0)||a.id.localeCompare(b.id))[0];
+  const linkTo=p=>'https://lamarque-mapping.github.io/Transport-Corridors/#id='+encodeURIComponent(p.id);
+  return `<article style="--tone:${comparisonPalette[i]}">
+  <div class="btitle91"><h3>${esc(c.name)}</h3><span>${countOf(n,'investment')}</span></div>
+  <canvas id="map91-${i}" role="img" aria-label="${esc(c.name)} with ${n} selected investment locations"></canvas>
+  <div class="binside91">
+  <div class="blegend91">${stages.map(st=>'<span>'+tag(st)+esc(label(st))+' <b>'+list.filter(p=>stageAt(p,year)===st).length+'</b></span>').join('')}</div>
+  <h4>Milestones by year</h4>
+  <div class="btime91">${years.map((y,j)=>`<span title="${y} · ${t[j]} milestones"><b>${t[j]}</b><i style="height:${34*t[j]/max}px"></i><small>${String(y).slice(2)}</small></span>`).join('')}</div>
+  <div class="bpair91"><div><h4>Financiers</h4>${best(list,'fund')}</div><div><h4>Contractors</h4>${best(list,'build')}</div></div>
+  <div class="bmetrics91">
+  ${line('Both origins documented',list.filter(bothOrigins).length+' / '+n)}
+  ${line('Comparable costs',values.length+' / '+n)}
+  ${line('Median project cost',values.length?'US$'+compact(med):'—')}
+  </div>
+  ${sample?`<div class="bsource91"><b>${sample.award91?'Documented package':'Investment example'}</b><a href="${linkTo(sample)}" target="_blank" rel="noopener">${esc(sample.name)}</a>
+  <span>${esc(sample.award91?.lot||sample.id)} · ${link(['Source',(sample.award91?.refs||[])[0]||sample.sources[0][1]])}</span></div>`:'<div class="bsource91">No records match the selection.</div>'}
+  </div></article>`
+ }
+ return `<section id="brief91">
+  <div class="bactions91 action"><button data-brief="back">← Comparison</button>${listButton(rows,'Map','type','quiet')}<button data-brief="csv">CSV</button><button data-brief="geo">GeoJSON</button>${useSelection?'':'<button data-act="shareCompare">Copy link</button>'}<button class="primary" data-act="print">Print / PDF</button></div>
+  <div class="bbrand91">African trade corridors &nbsp; / &nbsp; 2016–${year}</div>
+  <div class="bhead91"><h2 tabindex="-1">Corridor briefing</h2><strong>${rows.length} distinct · ${shared.length} shared</strong></div>
+  <p>${esc([useSelection?'Map selection':'Full dataset',lab.labCountry||'All host countries',lab.labKind||'All asset types'].join(' · '))}. Shared investments appear in both columns and count once in the combined figure.</p>
+  <div class="bgrid91">${groups.map(card).join('')}</div>
+  <div class="bfoot91"><p><b>Map</b> &nbsp; Grey lines show the 2013 network. Coloured lines follow approximate investment routes. Dashed colour indicates a wider or indicative route. Dots can represent nearby places.</p>
+  <p><b>Figures</b> &nbsp; Stages reflect the highest milestone through ${year}. Each bar counts events. Names rank by investment count. A median based on one cost equals that single value. Costs and names use all available sources. Medians use individual project costs at ${link(['December 2025 rates',geo.rates.source])}.</p></div>
+  <div class="bcredit91">Mapping by Hugh Lamarque &nbsp; · &nbsp; Natural Earth &nbsp; · &nbsp; ${link(['Atlas and sources','https://lamarque-mapping.github.io/Transport-Corridors/'])}</div>
+ </section>`
+}
+function exportBrief91(format){
+ const {rows}=compareRows(examined()),year=throughYear();
+ const data=rows.map(p=>({id:p.id,investment:p.name,host:p.country,through:year,stage:stageAt(p,year),type:p.type,selected_corridors:compareRoutes.filter(i=>p.c.includes(i)).map(i=>rte(i).name).join(' | '),milestones:JSON.stringify(p.events.filter(e=>e[0]<=year)),financiers:JSON.stringify(p.fund),contractors:JSON.stringify(p.build),lot:p.award91?.lot||'',cost:figure(p)?.value??'',currency:figure(p)?.currency||'',usd_dec25:figure(p)?.usd??'',location:where(p).location,form:where(p).form,sources:p.sources.map(x=>x[1]).join(' | ')}));
+ if(!data.length)return;
+ const name='Corridor_brief_'+compareRoutes.join('-')+'_'+year;
+ if(format==='csv')export50(name,[Object.keys(data[0]),...data.map(Object.values)]);
+ else saveText(name+'.geojson',JSON.stringify({type:'FeatureCollection',features:rows.map((p,i)=>({type:'Feature',id:p.id,geometry:geometry91(p),properties:data[i]}))}),'application/geo+json')
+}
+const geometry91=p=>p.xy.length===1?{type:'Point',coordinates:p.xy[0]}:p.cuts?{type:'MultiLineString',coordinates:fragments(p)}:{type:'LineString',coordinates:p.xy};
+const review91=(p,k)=>p.reviews91?.find(t=>t.stage===k);
+const latest91=p=>p.reviews91?.[0]||p.sectionCheck||p.checks80?.[0];
+function selectedReview91(p){
+ const key=lens==='Research'?lab.labGap80:'';
+ const list=[...(p.reviews91||[]),...(p.checks80||[])];
+ const stage={'Documented packages':85,'Delivery review':87,'New alignments':88,'Freight checks':90}[key];
+ if(stage)return review91(p,stage);
+ if(key==='Section additions')return p.sectionCheck;
+ if(key?.startsWith('New')||key?.startsWith('Changed')||key==='Indexed evidence')return list.find(r=>reviewTypes80[key]({reviews91:[r]}))||latest91(p);
+ return latest91(p)
+}
+function serviceNote91(p){
+ const z=p.service91,r=review91(p,90);if(!z||!r)return '';
+ return `<details class="service91"><summary>Freight and direction · ${esc(z.asOf)}</summary><p>${esc(z.direction)} · ${esc(z.freight)}</p>${reviewBody40(r)}${z.facilities.map(id=>`<button class="link" data-insight="${id}">${esc(project(id).name)}</button>`).join(' ')}</details>`
+}
+function awardNote91(p){
+ const a=p.award91;
+ return `<div class="lot91"><strong>${esc(a.lot)}</strong><dl>${[['Agency',a.agency],['Finance',a.funders.join(' · ')],['Instrument',a.instrument],['Works',a.builders.join(' · ')]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p>${esc(a.scope)}</p>${sourceLinks40({urls:a.refs})}</div>`
+}
+function packageMatch91(p){return p.award91&&['fund','build'].every(role=>{const key=role==='fund'?'labFund':'labBuild',names=role==='fund'?p.award91.funders:p.award91.builders;return !lab[key]||p[role].some(x=>names.includes(x[0])&&x[compareBy]===lab[key])})}
+function awards91(records){
+ const a=records.filter(packageMatch91);
+
+ return `<section class="section packages91"><div class="head40"><h3>Documented works packages · ${a.length}</h3><div class="action">${listButton(a,'Map packages','type','quiet')}<button data-awardcsv="1" ${a.length?'':'disabled'}>CSV</button></div></div>
+ <p>The sources link financing and a works provider to the same package. The procuring agency may sign the contract. The list excludes pairs based on project membership alone. One package combines an indexed award with tender and site documents.</p>
+ <div class="packages-grid91">${a.map(p=>`<details data-award="${p.id}"><summary>${esc(p.name)}</summary>${awardNote91(p)}${linkedProject40(p)}</details>`).join('')}</div></section>`
+}
+function packageCSV91(){
+ const data=[['id','package','agency','finance','instrument','contractors','scope','sources']];
+ for(const el of document.querySelectorAll('[data-award]')){
+  const p=project(el.dataset.award),a=p.award91;
+  data.push([p.id,a.lot,a.agency,a.funders.join(' | '),a.instrument,a.builders.join(' | '),a.scope,a.refs.join(' | ')])
+ }
+ export50('Documented_works_packages',data)
+}
+function section91(id){
+ const t=geo.sparse[id]?.check91;
+ return t?`<details class="service91"><summary>${esc(t.decision)}</summary><p>${esc(t.note)}</p>${sourceLinks40(t)}</details>`:''
+}
+
+
 async function start(){
- [geo,all,world]=await Promise.all(['data/reference.json','data/investments.json','assets/world.json'].map(async url=>{const r=await fetch(url+'?edition=81');if(!r.ok)throw Error('Missing '+url);return r.json()}));
+ [geo,all,world]=await Promise.all(['data/reference.json','data/investments.json','assets/world.json'].map(async url=>{const r=await fetch(url+'?edition=91');if(!r.ok)throw Error('Missing '+url);return r.json()}));
  indexEvidence();
  fnames=uniq(all.flatMap(p=>[...p.fund,...p.build].flatMap(a=>a.slice(0,3)).concat(reviewModes.flatMap(v=>vals(p,v))))).filter(x=>!Object.hasOwn(colours,x)).sort();
  bind();listen80();if(landing80())return;const pos=restore();

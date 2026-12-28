@@ -97,7 +97,7 @@ for(const p of inventory){
 const combined=inventory.filter(p=>p.c.includes(16)||p.c.includes(17));
 const shared=combined.filter(p=>p.c.includes(16)&&p.c.includes(17));
 assert.equal(combined.length+shared.length,[16,17].reduce((n,c)=>n+inventory.filter(p=>p.c.includes(c)).length,0));
-const download='downloads/African_Corridors_Stage_81_Data.zip';
+const download='downloads/African_Corridors_Stage_91_Data.zip';
 assert(read('app.js').includes(download) && fs.statSync('dist/'+download).size>0,'Missing current data pack');
 console.log(inventory.filter(p=>p.followup).length+' follow-ups, '+Object.keys(sparse).length+' sections and '+combined.length+' distinct Northern and Central investments checked.');
 
@@ -112,10 +112,10 @@ for(const p of inventory){
   if(a.status==='Pending')assert(a.next && !p.build.length && !a.baselineOnly,p.id+' tender basis');
 }
 const both=inventory.filter(p=>p.originStatus==='Both roles identified');
-assert.equal(both.length,542);
-assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,513);
-assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,568);
-assert.equal(inventory.filter(p=>p.money.length).length,584);
+assert.equal(both.length,548);
+assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,523);
+assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,574);
+assert.equal(inventory.filter(p=>p.money.length).length,586);
 console.log('Checked participant review, linked sources and counts.');
 
 const checked=kind=>inventory.filter(p=>p.checks40?.some(r=>r.category===kind));
@@ -129,9 +129,9 @@ assert.equal(checked('route').length,15);
 assert.equal(checked('route').filter(p=>(p.road||p.rail).form==='Route').length,2);
 assert.equal(checked('costs').length,16);
 assert.equal(checked('costs').filter(p=>money[p.id].some(f=>f.comparable)).length,3);
-assert.equal(Object.values(money).flat().filter(f=>f.comparable).length,129);
+assert.equal(Object.values(money).flat().filter(f=>f.comparable).length,130);
 assert.equal(money['6S13'][0].comparable,false);
-assert.equal(inventory.flatMap(p=>p.events).length,1256);
+assert.equal(inventory.flatMap(p=>p.events).length,1257);
 assert.equal(inventory.filter(p=>p.checks40).length,389);
 const reviews40=inventory.flatMap(p=>p.checks40||[]);
 assert.equal(reviews40.length,470);
@@ -160,7 +160,7 @@ for(const p of inventory){
   assert.equal(!!p.rail50,p.type==='Railway',p.id+' railway classification');
   assert.equal(!!p.borderEvidence,crossings.includes(p),p.id+' operating evidence');
 }
-assert.equal(inventory.filter(p=>p.priority==='All listed origins').length,513);
+assert.equal(inventory.filter(p=>p.priority==='All listed origins').length,523);
 assert.equal(inventory.find(p=>p.id==='10S16').build.length,0,'Concession alone cannot identify builder');
 assert.deepEqual(inventory.find(p=>p.id==='11E10').events.map(e=>e[0]),[2020,2020,2022]);
 const groups=new Map();
@@ -169,7 +169,7 @@ for(const p of crossings){
   if(groups.has(k))assert.equal(groups.get(k),p.borderEvidence,k+' service classification');
   groups.set(k,p.borderEvidence);
 }
-for(const [label,n] of [['Operation reported',12],['Joint site or pilot',2],['Deployment limits',5],['Unverified',31]])
+for(const [label,n] of [['Operation reported',12],['Joint site or pilot',4],['Deployment limits',5],['Unverified',29]])
   assert.equal([...groups.values()].filter(v=>v===label).length,n,label);
 const railIds=new Set(corridors.flatMap(c=>c.railKey.map((row,i)=>c.code+'-'+(i+1))));
 const rails=inventory.filter(p=>p.rail50);
@@ -177,10 +177,10 @@ const aligned=rails.filter(p=>p.rail50.archive.length);
 const selectedLinks=new Set(aligned.flatMap(p=>p.rail50.archive));
 assert.equal(railIds.size,228);
 assert.equal(rails.length,104);
-assert.equal(aligned.length,35);
-assert.equal(selectedLinks.size,70);
+assert.equal(aligned.length,42);
+assert.equal(selectedLinks.size,77);
 for(const k of selectedLinks)assert(railIds.has(k),k+' historical railway link');
-assert.equal(Object.values(money).flat().length,933);
+assert.equal(Object.values(money).flat().length,940);
 for(const route of ['#railways','#copperbelt'])assert(read('app.js').includes(route),'Missing link '+route);
 console.log('Verified railway geography, evidence queue, crossing groups and 127 additional review decisions.');
 
@@ -200,12 +200,12 @@ assert.equal(inventory.filter(p=>hosts(p).length>1).length,69);
 assert.equal(inventory.flatMap(hosts).length,964);
 for(const p of inventory){
  for(const r of p.checks80||[]){
-  assert.equal(r.current,p.priority,p.id+' review outcome');
-  assert.equal(r.gained,r.stage<=60&&p.originStatus==='Both roles identified',p.id+' change of origin');
+  assert.equal(r.current,p.previous91||p.priority,p.id+' review outcome');
+  assert.equal(r.gained,r.stage<=60&&['All listed origins','Both roles, partial origins'].includes(r.current),p.id+' change of origin');
   assert(r.decision && r.note && r.mode && r.urls.length && r.urls.every(u=>p.sources.some(z=>z[1]===u)),p.id+' review source');
  }
 }
-for(const [k,n] of [['fund',273],['build',487]])assert.equal(new Set(inventory.flatMap(p=>p[k].map(a=>a[0]))).size,n,k+' names');
+for(const [k,n] of [['fund',275],['build',487]])assert.equal(new Set(inventory.flatMap(p=>p[k].map(a=>a[0]))).size,n,k+' names');
 assert.equal(inventory.filter(p=>p.extraEvidence?.next).length,56);
 assert.equal(inventory.find(p=>p.id==='3N09').extraEvidence.next,undefined);
 for(const id of ['3E28','11E09'])assert.equal(inventory.find(p=>p.id===id).priority,'In-house delivery');
@@ -239,6 +239,46 @@ for(const p of additions){
  assert(!money[p.id].some(f=>f.comparable));
  assert.equal(p.priority,'All listed origins');
 }
-assert.equal(inventory.length-both.length,353);
+assert.equal(inventory.length-both.length,347);
 assert(read('app.js').includes("'#evidence':'Evidence'"));
 console.log('Verified four investments, five gap decisions, 140 represented sections and two undated cases.');
+
+
+// Separate a relationship on one package from membership in a larger project.
+const reviewBatch91=inventory.flatMap(p=>p.reviews91||[]);
+assert.equal(reviewBatch91.length,517);
+assert.equal(inventory.filter(p=>p.reviews91).length,441);
+assert.equal(inventory.filter(p=>p.award91||p.reviews91?.some(r=>r.changes)).length,46);
+assert.equal(reviewBatch91.filter(r=>r.gained).length,6);
+assert.equal(inventory.filter(p=>p.costScreen91).length,455);
+assert.equal(inventory.filter(p=>p.award91).length,10);
+assert.equal(inventory.filter(p=>p.service91).length,70);
+for(const [k,n] of [[82,54],[83,157],[84,171],[85,10],[86,11],[87,30],[88,14],[90,70]])
+ assert.equal(reviewBatch91.filter(r=>r.stage===k).length,n,'Stage '+k);
+for(const p of inventory){
+ const notes=p.reviews91||[];
+ assert.equal(notes.length,new Set(notes.map(t=>t.stage)).size,p.id+' repeated assessment');
+ for(const t of notes){
+  assert.ok(t.note&&t.decision&&t.date&&t.mode&&t.urls.length&&t.urls.every(u=>p.sources.some(z=>z[1]===u)),p.id+' source');
+  if(t.gained)assert.ok(both.includes(p));
+ }
+ if(p.award91){
+  const a=p.award91;
+  assert.ok(a.lot&&a.agency&&a.instrument&&a.scope&&a.refs.length&&a.refs.every(u=>p.sources.some(z=>z[1]===u)),p.id+' works package');
+  for(const [role,names] of [['fund',a.funders],['build',a.builders]])assert.ok(names.length&&names.every(n=>p[role].some(x=>x[0]===n)),p.id+' '+role);
+ }
+ if(p.service91)assert(p.border&&p.service91.direction&&p.service91.asOf&&p.service91.freight&&p.service91.facilities.every(id=>ids.has(id)),p.id+' service');
+}
+const improved91=inventory.filter(p=>p.reviews91?.some(r=>r.changes?.includes('geometry')));
+assert.equal(improved91.length,13);
+assert.equal(improved91.filter(p=>p.type==='Railway'&&p.xy.length>1).length,7);
+assert.equal(improved91.filter(p=>p.type==='Highway'&&p.xy.length>1).length,6);
+assert.equal(inventory.find(p=>p.id==='4W33').xy.length,1);
+assert.deepEqual(inventory.find(p=>p.id==='81W03').events.at(-1).slice(0,2),[2022,'Completed']);
+assert.equal(Object.values(JSON.parse(read('data/reference.json')).sparse).filter(x=>x.check91?.urls?.length).length,14);
+for(const [a,b,n,overlap] of [[16,17,145,27],[20,42,32,0]]){
+ const ps=inventory.filter(p=>p.c.includes(a)||p.c.includes(b));
+ assert.equal(ps.length,n);assert.equal(ps.filter(p=>p.c.includes(a)&&p.c.includes(b)).length,overlap)
+}
+console.log('Verified 517 assessments, documented works packages, updated alignments, freight reports and both corridor briefings.');
+
