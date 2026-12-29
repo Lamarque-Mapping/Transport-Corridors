@@ -14,7 +14,7 @@ assert.equal(projects.filter(p=>p.fundingStatus==='Supported figure').length,305
 assert.equal(projects.filter(p=>p.fundingStatus==='Best figure qualified').length,415);
 assert.equal(projects.filter(p=>p.fundingStatus==='Awaiting resolution').length,2);
 assert.equal(ref.money['6W22'].some(f=>f.comparable),false);
-for(const edition of ['Africa','East_Africa']){
+for(const edition of ['Africa', 'North_Africa', 'West_Africa', 'Central_Africa', 'East_Africa', 'Southern_Africa']){
  const path='downloads/African_Trade_Corridors_'+edition+'.xlsx';
  assert.equal(fs.readFileSync('dist/'+path).subarray(0,2).toString(),'PK');
  for(const script of ['funding','app'])assert(fs.readFileSync('dist/'+script+'.js','utf8').includes(path));

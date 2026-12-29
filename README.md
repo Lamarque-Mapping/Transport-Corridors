@@ -10,7 +10,9 @@ Explore physical infrastructure and investment along international trade corrido
 
 ## Funding review · 29 December 2026
 
-Download the full Excel editions for [Africa](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_Africa.xlsx) and [East Africa](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_East_Africa.xlsx).
+[Africa (895)](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_Africa.xlsx?edition=94) · [North Africa (107)](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_North_Africa.xlsx?edition=94) · [West Africa (256)](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_West_Africa.xlsx?edition=94) · [Central Africa (111)](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_Central_Africa.xlsx?edition=94) · [East Africa (279)](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_East_Africa.xlsx?edition=94) · [Southern Africa (235)](https://lamarque-mapping.github.io/Transport-Corridors/downloads/African_Trade_Corridors_Southern_Africa.xlsx?edition=94)
+
+Regional workbooks include every project with a matching Atlas region or host country. East Africa includes the Horn. Cross-regional projects appear in each applicable file. Use Atlas ID to deduplicate projects or use the continental workbook for Africa-wide analysis. Run `python scripts/regions.py` with openpyxl and lxml to rebuild and check the regional files. The host country list is in the script.
 
 [Funding records](https://lamarque-mapping.github.io/Transport-Corridors/#funding) displays 1,760 figures across 722 of 895 investments. Search for a location, investor, amount or source, then filter by review result, type, currency or edition. Open Evidence to check the scope and the original source. Figures CSV follows the applied filters, including results beyond the current page. Amounts can overlap.
 
