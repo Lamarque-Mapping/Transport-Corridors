@@ -2296,7 +2296,7 @@ const cache80=new WeakMap();function indexText(p){if(!cache80.has(p))cache80.set
 function matches(p,q){return norm(q).split(' ').every(t=>indexText(p).includes(t))}
 function tableRows(){return shown.filter(p=>(!tableFunding||p.fundingStatus===tableFunding)&&matches(p,datasetQ)).sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name))}
 function dataset(){
- $('page').innerHTML='<div class="pagetop"><div><h2>Investment records</h2><p>'+sub()+'</p></div><div class="action"><button data-act="clear">Clear filters</button><button data-act="geo">GeoJSON</button><button data-act="export" class="primary">Download CSV</button></div></div><div class="action"><input type="search" id="dq" value="'+esc(datasetQ)+'" aria-label="Filter records" placeholder="Search these records"><select id="dataFunding" aria-label="Funding evidence"><option value="">All funding records</option>'+fundingGroups.map(k=>'<option '+(tableFunding===k?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><b id="dc"></b><a class="fullpack" href="downloads/African_Corridors_Stage_91_Data.zip" download>27 Dec 2026 archive · Excel and GIS (ZIP)</a></div><p>Live records · 29 December 2026. CSV and GeoJSON follow these filters and include the full milestone history. Open the <a href="#funding">funding register</a> for individual amounts, source notes and a figures CSV.</p><div class="atlas-excel"><strong>Download Excel</strong><a class="fullpack" href="downloads/African_Trade_Corridors_Africa.xlsx?edition=94" download>Africa · 895 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_North_Africa.xlsx?edition=94" download>North Africa · 107 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_West_Africa.xlsx?edition=94" download>West Africa · 256 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Central_Africa.xlsx?edition=94" download>Central Africa · 111 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_East_Africa.xlsx?edition=94" download>East Africa · 279 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Southern_Africa.xlsx?edition=94" download>Southern Africa · 235 projects</a><small>Excel includes all projects by corridor or host country, including those without figures. Regions overlap. Use Atlas ID to remove duplicates. CSV and GeoJSON follow your filters</small></div><div class="datawrap"><div class="dataRow heading"><span>Investment</span><span>Country</span><span>Highest stage</span><span>Financiers</span><span>Contractors</span><span>Reported amounts</span></div><div id="rows"></div></div>';
+ $('page').innerHTML='<div class="pagetop"><div><h2>Investment records</h2><p>'+sub()+'</p></div><div class="action"><button data-act="clear">Clear filters</button><button data-act="geo">GeoJSON</button><button data-act="export" class="primary">Download CSV</button></div></div><div class="action"><input type="search" id="dq" value="'+esc(datasetQ)+'" aria-label="Filter records" placeholder="Search these records"><select id="dataFunding" aria-label="Funding evidence"><option value="">All funding records</option>'+fundingGroups.map(k=>'<option '+(tableFunding===k?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><b id="dc"></b><a class="fullpack" href="downloads/African_Corridors_Stage_91_Data.zip" download>27 Dec 2026 archive · Excel and GIS (ZIP)</a></div><p>Live records · 29 December 2026. CSV and GeoJSON follow these filters and include the full milestone history. Open the <a href="#funding">funding register</a> for individual amounts, source notes and a figures CSV.</p><div class="atlas-excel"><strong>Download Excel</strong><a class="fullpack" href="downloads/African_Trade_Corridors_Africa.xlsx?edition=95" download>Africa · 895 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_North_Africa.xlsx?edition=95" download>North Africa · 107 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_West_Africa.xlsx?edition=95" download>West Africa · 256 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Central_Africa.xlsx?edition=95" download>Central Africa · 111 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_East_Africa.xlsx?edition=95" download>East Africa · 279 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Southern_Africa.xlsx?edition=95" download>Southern Africa · 235 projects</a><small>Excel includes all projects by corridor or host country, including those without figures. Regions overlap. Use Atlas ID to remove duplicates. CSV and GeoJSON follow your filters</small></div><div class="datawrap"><div class="dataRow heading"><span>Investment</span><span>Country</span><span>Highest stage</span><span>Financiers</span><span>Contractors</span><span>Reported amounts</span></div><div id="rows"></div></div>';
  $('dataFunding').onchange=e=>{tableFunding=e.target.value;table()};$('dq').oninput=e=>{datasetQ=e.target.value;table()};table()
 }
 function table(){
@@ -2567,3 +2567,26 @@ async function start(){
  document.fonts?.ready.then(()=>{if(page==='Map')draw();else if(page==='Profile')profileLocator()});
 }
 start().catch(e=>{console.error(e);$('status').innerHTML='The atlas could not load. <br>Refresh the page to try again.'});
+
+;(() => {
+ const dialog = document.getElementById('citation');
+ const reference = document.getElementById('reference');
+ const status = document.getElementById('copyStatus');
+ function showCitation(){
+  document.getElementById('accessDate').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric', month:'long', year:'numeric'});
+  status.textContent = '';
+  dialog.showModal();
+ }
+ document.getElementById('citeAtlas').onclick = showCitation;
+ document.getElementById('copyReference').onclick = async () => {
+  try {
+   await navigator.clipboard.writeText(reference.textContent);
+   status.textContent = 'Copied';
+  } catch {
+   const selection = window.getSelection();
+   selection.selectAllChildren(reference);
+   status.textContent = 'Text selected. Use your device’s Copy command.';
+  }
+ };
+ if(new URLSearchParams(location.search).has('cite')) showCitation();
+})();

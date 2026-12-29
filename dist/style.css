@@ -1180,3 +1180,17 @@ ul.list81{row-gap:0;column-gap:32px}
 }
 
 .role-filters:has([data-field="labPackage"]){display:flex;flex-wrap:wrap;gap:8px}.role-filters:has([data-field="labPackage"]) select{flex:1 1 190px;min-width:0;max-width:100%}
+
+.masthead nav{grid-template-columns:.7fr 1.15fr 1fr 1fr auto auto;width:455px}
+@media(max-width:1230px){.masthead nav{width:417px}}
+@media(max-width:1015px){.masthead nav{width:365px}.masthead .contact{padding-inline:6px}.masthead .contact svg{display:none}}
+@media(max-width:760px){.masthead nav{width:100%;grid-template-columns:.7fr 1.18fr 1.04fr 1fr .65fr 1fr}.masthead .contact{padding-inline:1px}}
+@media(max-width:380px){.masthead nav button,.masthead .contact{font-size:11px;padding-inline:0}}
+@media(max-height:530px) and (orientation:landscape) and (max-width:760px){.masthead nav{max-width:400px;margin-left:auto}}
+#citation{margin:auto;width:min(490px,92vw);padding:24px;color:var(--ink);border:1px solid #bdd4ce;border-radius:14px;box-shadow:0 12px 50px #102e2944}
+#citation::backdrop{background:#122c2866}
+#citation form{float:right}
+#citation h2{margin:4px 0 20px;font-size:20px}
+#citation p{font-size:15px;line-height:1.55;overflow-wrap:anywhere;margin:16px 0}
+#reference{background:#eff7f5;padding:14px;border-radius:7px;user-select:text}
+#copyStatus{font-size:13px;margin-left:8px}
