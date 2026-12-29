@@ -5,7 +5,7 @@ const fundingGroups=['Supported figure','Best figure qualified','Awaiting resolu
 const fundingField={stage:'Stage',stage_year:'Stage year',country:'Country',asset:'Infrastructure',works:'Works',name:'Project'};
 const fundingNumber=new Intl.NumberFormat('en-GB',{maximumFractionDigits:4});
 function fundingPrice(f){
- const prefix=f.added&&/^about|^approximately|^nearly|^approximate|^rounded/i.test(f.limit)?'≈ ':f.added&&/^(more than|over) /i.test(f.limit)?'> ':'';
+ const prefix=f.key==="7S16-F0-N0"?"≈ ":f.key==="5S17-F0-N0"?"> ":f.added&&/^about|^approximately|^nearly|^approximate|^rounded/i.test(f.limit)?'≈ ':f.added&&/^(more than|over) /i.test(f.limit)?'> ':'';
  return prefix+f.currency+' '+fundingNumber.format(f.value);
 }
 function fundingMerge(ps,ref,original,extra,checks){
@@ -16,7 +16,7 @@ function fundingMerge(ps,ref,original,extra,checks){
   const i=p.id,rows=ref.money[i],seen=new Set(p.sources.map(s=>s[1]));
   const cite=u=>{if(!seen.has(u)){const a=new URL(u);if(!/^https?:$/.test(a.protocol))throw Error('Invalid source');p.sources.push([a.hostname.replace(/^www\./,''),u]);seen.add(u)}};
   for(const f of rows){
-   const key=i+'-F'+f.field+'-N'+f.item,x=original[key];
+   const key=i+'-F'+(f.sourceField??f.field)+'-N'+f.item,x=original[key];
    if(!x)throw Error('Missing record '+key);
    used++;Object.assign(f,x,{added:false,key,basis:f.kind});
    if(x.revision)f.text=x.revision;
@@ -136,8 +136,9 @@ function fundingView(records){
  <button class="quiet" ${setAttr(records)} data-colour="fundingStatus">Map funding coverage</button></div>
  ${total?`<div class="fund-band" aria-hidden="true">${tally.map(([s,n])=>`<i class="fund-${s.toLowerCase()}" style="flex:${n}"></i>`).join('')}</div>
  <div class="fund-scale">${tally.map(([s,n])=>`<span class="fund-${s.toLowerCase()}"><i></i>${s} <b>${num(n)}</b></span>`).join('')}</div>`:''}
+ <p>Audit update · The Niger RN4 project includes two lots. Accra–Tema has one rounded project value. Two overlapping entries were withdrawn because the precise concession amount could not be verified. Competing figures for the same works must never be added.</p>
  ${fundingGlossary()}
- <div class="atlas-excel"><strong>Download Excel</strong><a class="fullpack" href="downloads/African_Trade_Corridors_Africa.xlsx?edition=96" download>Africa · 895 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_North_Africa.xlsx?edition=96" download>North Africa · 107 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_West_Africa.xlsx?edition=96" download>West Africa · 256 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Central_Africa.xlsx?edition=96" download>Central Africa · 111 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_East_Africa.xlsx?edition=96" download>East Africa · 279 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Southern_Africa.xlsx?edition=96" download>Southern Africa · 235 projects</a><small>Excel includes all projects by corridor or host country, including those without figures. Regions overlap. Use Atlas ID to remove duplicates. CSV follows your filters</small></div>
+ <div class="atlas-excel"><strong>Download Excel</strong><a class="fullpack" href="downloads/African_Trade_Corridors_Africa.xlsx?edition=97" download>Africa · 896 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_North_Africa.xlsx?edition=97" download>North Africa · 107 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_West_Africa.xlsx?edition=97" download>West Africa · 257 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Central_Africa.xlsx?edition=97" download>Central Africa · 111 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_East_Africa.xlsx?edition=97" download>East Africa · 279 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_Southern_Africa.xlsx?edition=97" download>Southern Africa · 235 projects</a><small>Excel includes all projects by corridor or host country, including those without figures. Regions overlap. Use Atlas ID to remove duplicates. CSV follows your filters</small></div>
  <div class="fund-tools"><input id="fundSearch" type="search" aria-label="Search funding records" placeholder="Search investments, amounts or sources" value="${esc(lab.fundQuery||'')}">
  ${opt('fundVerdict','All review results',fundingStates)}${opt('fundKind','All amount types',kinds)}${opt('fundUnit','All currencies',curr)}
  ${opt('fundSet','All figures',['Newly added','Original figures'])}</div>
@@ -197,9 +198,10 @@ function fundingCell(p){
 }
 function fundingMethod(){
  const rows=all.flatMap(figures);
- return `<h3>Funding review · 29 December 2026</h3><p>The <a href="#funding">funding register</a> contains ${rows.length.toLocaleString('en-GB')} figures, including ${rows.filter(f=>f.added).length} added to the 27 December release. They cover ${all.filter(p=>p.money.length).length} investments. The review classified 674 figures as supported, 1,074 as qualified and 12 as unresolved. Repeated reports of one event do not provide independent confirmation.</p>
+ return `<h3>Funding review · 29 December 2026</h3><p>The <a href="#funding">funding register</a> contains ${rows.length.toLocaleString('en-GB')} figures, including ${rows.filter(f=>f.added).length} added to the 27 December release. They cover ${all.filter(p=>p.money.length).length} investments. The review classified 674 figures as supported, 1,078 as qualified and 11 as unresolved. Repeated reports of one event do not provide independent confirmation.</p>
+ <p>Audit update · The Niger RN4 project includes two lots. Accra–Tema has one rounded project value. Two overlapping entries were withdrawn because the precise concession amount could not be verified. Competing figures for the same works must never be added.</p>
  ${fundingGlossary()}<p>The <a href="#view=fundingStatus">funding map</a> groups each investment by its strongest result. A project with a supported figure can also have disputed amounts. “Best figure qualified” means that no figure is fully supported but at least one is qualified. “Awaiting resolution” means all recorded amounts remain unresolved.</p>
- <p>All 7,274 original references and 5,221 document records have a review result. Some checks reached only titles, short passages or indexed excerpts. Unsuccessful access attempts are included in these counts. Role checks cover 729 financier and contractor entries, and 80 checks concern project details. Four projects have unresolved milestone questions. Their recorded stages remain visible with a warning.</p>
+ <p>In the earlier review, all 7,274 original references and 5,221 document records have a review result. Some checks reached only titles, short passages or indexed excerpts. Unsuccessful access attempts are included in these counts. Role checks cover 729 financier and contractor entries, and 80 checks concern project details. Four projects have unresolved milestone questions. Their recorded stages remain visible with a warning.</p>
  <p>The <a href="#costs">cost comparison</a> keeps ${all.filter(figure).length} of the original 130 costs. The amount must match the source for that purpose. Partial matches, disputed amounts and newly recorded financing or payments are outside this comparison. Dollar equivalents use the atlas exchange table and are illustrative. No conversion is shown when a currency lacks a rate.</p>
  <p>Use the live CSV and GeoJSON exports for updated records. The downloadable 27 December archive preserves the earlier snapshot.</p>`;
 }

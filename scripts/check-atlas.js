@@ -112,9 +112,9 @@ for(const p of inventory){
   if(a.status==='Pending')assert(a.next && !p.build.length && !a.baselineOnly,p.id+' tender basis');
 }
 const both=inventory.filter(p=>p.originStatus==='Both roles identified');
-assert.equal(both.length,548);
-assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,523);
-assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,574);
+assert.equal(both.length,549);
+assert.equal(both.filter(p=>[...p.fund,...p.build].every(z=>z[1]!=='Unconfirmed')).length,524);
+assert.equal(inventory.filter(p=>p.fund.length&&p.build.length).length,575);
 assert.equal(inventory.filter(p=>p.money.length).length,586);
 console.log('Checked participant review, linked sources and counts.');
 
@@ -129,9 +129,9 @@ assert.equal(checked('route').length,15);
 assert.equal(checked('route').filter(p=>(p.road||p.rail).form==='Route').length,2);
 assert.equal(checked('costs').length,16);
 assert.equal(checked('costs').filter(p=>money[p.id].some(f=>f.comparable)).length,3);
-assert.equal(Object.values(money).flat().filter(f=>f.comparable).length,130);
+assert.equal(Object.values(money).flat().filter(f=>f.comparable).length,126);
 assert.equal(money['6S13'][0].comparable,false);
-assert.equal(inventory.flatMap(p=>p.events).length,1257);
+assert.equal(inventory.flatMap(p=>p.events).length,1260);
 assert.equal(inventory.filter(p=>p.checks40).length,389);
 const reviews40=inventory.flatMap(p=>p.checks40||[]);
 assert.equal(reviews40.length,470);
@@ -160,7 +160,7 @@ for(const p of inventory){
   assert.equal(!!p.rail50,p.type==='Railway',p.id+' railway classification');
   assert.equal(!!p.borderEvidence,crossings.includes(p),p.id+' operating evidence');
 }
-assert.equal(inventory.filter(p=>p.priority==='All listed origins').length,523);
+assert.equal(inventory.filter(p=>p.priority==='All listed origins').length,524);
 assert.equal(inventory.find(p=>p.id==='10S16').build.length,0,'Concession alone cannot identify builder');
 assert.deepEqual(inventory.find(p=>p.id==='11E10').events.map(e=>e[0]),[2020,2020,2022]);
 const groups=new Map();
@@ -180,7 +180,7 @@ assert.equal(rails.length,104);
 assert.equal(aligned.length,42);
 assert.equal(selectedLinks.size,77);
 for(const k of selectedLinks)assert(railIds.has(k),k+' historical railway link');
-assert.equal(Object.values(money).flat().length,940);
+assert.equal(Object.values(money).flat().length,938);
 for(const route of ['#railways','#copperbelt'])assert(read('app.js').includes(route),'Missing link '+route);
 console.log('Verified railway geography, evidence queue, crossing groups and 127 additional review decisions.');
 
@@ -197,7 +197,7 @@ for(const [i,n]of [9,11,12,7,9,9,10,11,10,9,6,11].entries())
 const hosts=p=>p.country.split(' · ');
 assert.equal(new Set(inventory.flatMap(hosts)).size,48);
 assert.equal(inventory.filter(p=>hosts(p).length>1).length,69);
-assert.equal(inventory.flatMap(hosts).length,964);
+assert.equal(inventory.flatMap(hosts).length,965);
 for(const p of inventory){
  for(const r of p.checks80||[]){
   assert.equal(r.current,p.previous91||p.priority,p.id+' review outcome');
@@ -205,7 +205,7 @@ for(const p of inventory){
   assert(r.decision && r.note && r.mode && r.urls.length && r.urls.every(u=>p.sources.some(z=>z[1]===u)),p.id+' review source');
  }
 }
-for(const [k,n] of [['fund',275],['build',487]])assert.equal(new Set(inventory.flatMap(p=>p[k].map(a=>a[0]))).size,n,k+' names');
+for(const [k,n] of [['fund',275],['build',488]])assert.equal(new Set(inventory.flatMap(p=>p[k].map(a=>a[0]))).size,n,k+' names');
 assert.equal(inventory.filter(p=>p.extraEvidence?.next).length,56);
 assert.equal(inventory.find(p=>p.id==='3N09').extraEvidence.next,undefined);
 for(const id of ['3E28','11E09'])assert.equal(inventory.find(p=>p.id===id).priority,'In-house delivery');
@@ -217,7 +217,7 @@ console.log('Verified profile data, 114 new decisions and scope controls.');
 
 
 // Section decisions must match the actual investment-to-section joins.
-assert.equal(ids.size,895);
+assert.equal(ids.size,896);
 assert.equal(sections.size,142);
 assert.deepEqual(empty.sort(),['03.1','SX3.2']);
 assert.equal([...counts.values()].filter(n=>n===1).length,12);
@@ -250,7 +250,7 @@ assert.equal(reviewBatch91.length,517);
 assert.equal(inventory.filter(p=>p.reviews91).length,441);
 assert.equal(inventory.filter(p=>p.award91||p.reviews91?.some(r=>r.changes)).length,46);
 assert.equal(reviewBatch91.filter(r=>r.gained).length,6);
-assert.equal(inventory.filter(p=>p.costScreen91).length,455);
+assert.equal(inventory.filter(p=>p.costScreen91).length,459);
 assert.equal(inventory.filter(p=>p.award91).length,10);
 assert.equal(inventory.filter(p=>p.service91).length,70);
 for(const [k,n] of [[82,54],[83,157],[84,171],[85,10],[86,11],[87,30],[88,14],[90,70]])

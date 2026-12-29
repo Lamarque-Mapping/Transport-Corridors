@@ -25,7 +25,7 @@ def read(path):
 rows = read(src)
 regions = {r[9]:set(r[10].replace('East & Horn','East').splitlines()) |
            {country[c] for c in r[2].split(' / ')} for r in rows[0]}
-assert len(regions)==len(rows[0])==895 and all(x and x<=hosts.keys() for x in regions.values())
+assert len(regions)==len(rows[0])==896 and all(x and x<=hosts.keys() for x in regions.values())
 rid = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id'
 def number(ref):
     return int(ref[1:])
