@@ -8,19 +8,30 @@ const original=new Map(projects.map(p=>[p.id,ref.money[p.id].map(f=>[f.currency,
 fundingMerge(projects,ref,checks,extra,evidence);
 const rows=Object.values(ref.money).flat();
 assert.equal(projects.length,895);
-assert.equal(rows.length,1737);
-assert.equal(rows.filter(f=>f.added).length,797);
+assert.equal(new Set(rows.map(f=>f.claim)).size,1760);
+assert(rows.every(f=>f.claim && f.urls.length && f.where));
+assert.equal(projects.filter(p=>p.fundingStatus==='Supported figure').length,305);
+assert.equal(projects.filter(p=>p.fundingStatus==='Best figure qualified').length,415);
+assert.equal(projects.filter(p=>p.fundingStatus==='Awaiting resolution').length,2);
+assert.equal(ref.money['6W22'].some(f=>f.comparable),false);
+for(const edition of ['Africa','East_Africa']){
+ const path='downloads/African_Trade_Corridors_'+edition+'.xlsx';
+ assert.equal(fs.readFileSync('dist/'+path).subarray(0,2).toString(),'PK');
+ for(const script of ['funding','app'])assert(fs.readFileSync('dist/'+script+'.js','utf8').includes(path));
+}
+assert.equal(rows.length,1760);
+assert.equal(rows.filter(f=>f.added).length,820);
 assert.equal(new Set(rows.map(f=>f.key)).size,rows.length);
-for(const [status,n] of Object.entries({Supported:662,Qualified:1001,Pending:62,Unresolved:12})){
+for(const [status,n] of Object.entries({Supported:674,Qualified:1074,Pending:0,Unresolved:12})){
  assert.equal(rows.filter(f=>f.status===status).length,n,status);
 }
 assert.equal(projects.filter(p=>p.money.length).length,722);
-assert.equal(projects.filter(p=>ref.money[p.id].some(f=>['Supported','Qualified'].includes(f.status))).length,693);
+assert.equal(projects.filter(p=>ref.money[p.id].some(f=>['Supported','Qualified'].includes(f.status))).length,720);
 assert.equal(projects.filter(p=>p.sharedFunding).length,18);
 assert.equal(projects.flatMap(p=>p.roleChecks).length,729);
 assert.equal(projects.flatMap(p=>p.fundingNotes).length,80);
 assert.equal(projects.filter(p=>p.stageReview).length,4);
-assert.equal(rows.filter(f=>f.comparable).length,103);
+assert.equal(rows.filter(f=>f.comparable).length,102);
 const ids=new Set(projects.map(p=>p.id));
 for(const p of projects){
  const src=new Set(p.sources.map(s=>s[1]));

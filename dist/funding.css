@@ -102,3 +102,8 @@
  .analysis-tools .lens{display:flex;flex-wrap:wrap}
  .analysis-tools .lens button{flex:1 1 13%;min-width:max-content}
 }
+
+.atlas-excel{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid #cbdedb;border-radius:8px;background:#eff7f5;color:#19453e;font-size:14px}
+.atlas-excel a.fullpack{color:#075b54;font-size:14px}
+.atlas-excel small{font-size:12px;color:#425b56}
+@media print{.atlas-excel{display:none}}

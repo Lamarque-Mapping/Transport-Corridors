@@ -1,6 +1,6 @@
 'use strict';
 // Join the evidence to the historical release without changing the order of its fields or citations.
-const fundingStates=['Supported','Qualified','Unresolved','Pending'];
+const fundingStates=['Supported','Qualified','Unresolved'];
 const fundingGroups=['Supported figure','Best figure qualified','Awaiting resolution','No amount recorded'];
 const fundingField={stage:'Stage',stage_year:'Stage year',country:'Country',asset:'Infrastructure',works:'Works',name:'Project'};
 const fundingNumber=new Intl.NumberFormat('en-GB',{maximumFractionDigits:4});
@@ -20,6 +20,7 @@ function fundingMerge(ps,ref,original,extra,checks){
    if(!x)throw Error('Missing record '+key);
    used++;Object.assign(f,x,{added:false,key,basis:f.kind});
    if(x.revision)f.text=x.revision;
+   if(key==='4N34-F0-N0')f.basis='Disputed assistance forecast';
    if(f.comparable&&(!['Qualified','Supported'].includes(x.status)||x.match!=='exact')){
     f.comparable=false;f.reason='Evidence for this amount is incomplete or covers a different scope.';
    }
@@ -73,7 +74,7 @@ function fundingLinks(urls){
 }
 function fundingInfo(f){
  const content=uniq([f.added?f.scope:f.text,f.limit,f.note,f.overlap].filter(Boolean));
- return `<div class="fund-info">${content.map(v=>'<p>'+esc(v)+'</p>').join('')}${f.comparable?'<p>Included in the cost comparison at approximately US$'+compact(f.usd)+' in December 2025 rates.</p>':''}${f.urls.length?'<div class="fund-ref">'+fundingLinks(f.urls)+'<small>'+esc(f.where)+(f.date?' · '+esc(f.date):'')+'</small></div>':'<p>Open the project record to see its background sources.</p>'}</div>`
+ return `<div class="fund-info">${content.map(v=>'<p>'+esc(v)+'</p>').join('')}${f.comparable?'<p>Included in the cost comparison at approximately US$'+compact(f.usd)+' in December 2025 rates.</p>':''}${f.urls.length?'<div class="fund-ref">'+fundingLinks(f.urls)+'<small>'+esc(f.where)+(f.access?' · '+esc(f.access):'')+(f.date?' · '+esc(f.date):'')+'</small></div>':'<p>Open the project record to see its background sources.</p>'}</div>`
 }
 function fundingRow(f){
  return `<details class="fund-amount"><summary><span><b>${esc(fundingPrice(f))}</b><small>${esc(f.basis==='Other'?'Reported amount':f.basis)}</small></span>${fundingBadge(f.status)}</summary>${fundingInfo(f)}</details>`;
@@ -110,9 +111,9 @@ function fundingGlossary(){
  <p>${fundingBadge('Supported')} A source confirms the amount for the purpose shown.</p>
  <p>${fundingBadge('Qualified')} Check the limits on scope, attribution, precision or source quality before using the amount.</p>
  <p>${fundingBadge('Unresolved')} The evidence conflicts or does not settle the claim.</p>
- <p>${fundingBadge('Pending')} The original figure is awaiting assessment.</p>
+
  <p>Financing, estimates, awards and payments can cover the same work. Adding them would double count some investments. A single record can describe one lot or a wider programme.</p>
- <p>Source review is ongoing. Map colours reflect each project’s strongest figure in the full register. The project cost comparison uses a narrower selection. Original currencies take precedence over indicative dollar equivalents.</p>
+ <p>Both review rounds are complete. Some sources were inaccessible or available only as excerpts. Map colours reflect each project’s strongest figure in the full register. The project cost comparison uses a narrower selection. Original currencies take precedence over indicative dollar equivalents.</p>
  </div></details>`
 }
 
@@ -136,6 +137,7 @@ function fundingView(records){
  ${total?`<div class="fund-band" aria-hidden="true">${tally.map(([s,n])=>`<i class="fund-${s.toLowerCase()}" style="flex:${n}"></i>`).join('')}</div>
  <div class="fund-scale">${tally.map(([s,n])=>`<span class="fund-${s.toLowerCase()}"><i></i>${s} <b>${num(n)}</b></span>`).join('')}</div>`:''}
  ${fundingGlossary()}
+ <div class="atlas-excel"><strong>Download Excel</strong><a class="fullpack" href="downloads/African_Trade_Corridors_Africa.xlsx" download>Africa · 895 projects</a><a class="fullpack" href="downloads/African_Trade_Corridors_East_Africa.xlsx" download>East Africa · 237 projects</a><small>Full editions · CSV follows your filters</small></div>
  <div class="fund-tools"><input id="fundSearch" type="search" aria-label="Search funding records" placeholder="Search investments, amounts or sources" value="${esc(lab.fundQuery||'')}">
  ${opt('fundVerdict','All review results',fundingStates)}${opt('fundKind','All amount types',kinds)}${opt('fundUnit','All currencies',curr)}
  ${opt('fundSet','All figures',['Newly added','Original figures'])}</div>
@@ -195,9 +197,9 @@ function fundingCell(p){
 }
 function fundingMethod(){
  const rows=all.flatMap(figures);
- return `<h3>Funding review · 29 December 2026</h3><p>The <a href="#funding">funding register</a> contains ${rows.length.toLocaleString('en-GB')} figures, including ${rows.filter(f=>f.added).length} added to the 27 December release. They cover ${all.filter(p=>p.money.length).length} investments. Each new amount was checked against the source and separately assessed for the authority of that source. This work is ongoing. Two checks can concern the same publication.</p>
- ${fundingGlossary()}<p>The <a href="#view=fundingStatus">funding map</a> groups each investment by its strongest result. A project with a supported figure can also have disputed amounts. “Best figure qualified” means that no figure is fully supported but at least one is qualified. “Awaiting resolution” covers pending and unresolved figures only.</p>
- <p>Of 7,274 original project references, 3,021 have received an initial reading attempt. The source review has reached 2,086 of the 5,221 distinct documents. Some sources could not be opened. Role checks cover 729 financier and contractor entries, and 80 checks concern project details. Four projects have unresolved milestone questions. Their recorded stages remain visible with a warning.</p>
- <p>The <a href="#costs">cost comparison</a> keeps ${all.filter(figure).length} of the original 130 costs. The amount must match the source for that purpose. Partial matches, disputed amounts, pending entries and newly recorded financing or payments are outside this comparison. Dollar equivalents use the atlas exchange table and are illustrative. No conversion is shown when a currency lacks a rate.</p>
+ return `<h3>Funding review · 29 December 2026</h3><p>The <a href="#funding">funding register</a> contains ${rows.length.toLocaleString('en-GB')} figures, including ${rows.filter(f=>f.added).length} added to the 27 December release. They cover ${all.filter(p=>p.money.length).length} investments. The review classified 674 figures as supported, 1,074 as qualified and 12 as unresolved. Repeated reports of one event do not provide independent confirmation.</p>
+ ${fundingGlossary()}<p>The <a href="#view=fundingStatus">funding map</a> groups each investment by its strongest result. A project with a supported figure can also have disputed amounts. “Best figure qualified” means that no figure is fully supported but at least one is qualified. “Awaiting resolution” means all recorded amounts remain unresolved.</p>
+ <p>All 7,274 original references and 5,221 document records have a review result. Some checks reached only titles, short passages or indexed excerpts. Unsuccessful access attempts are included in these counts. Role checks cover 729 financier and contractor entries, and 80 checks concern project details. Four projects have unresolved milestone questions. Their recorded stages remain visible with a warning.</p>
+ <p>The <a href="#costs">cost comparison</a> keeps ${all.filter(figure).length} of the original 130 costs. The amount must match the source for that purpose. Partial matches, disputed amounts and newly recorded financing or payments are outside this comparison. Dollar equivalents use the atlas exchange table and are illustrative. No conversion is shown when a currency lacks a rate.</p>
  <p>Use the live CSV and GeoJSON exports for updated records. The downloadable 27 December archive preserves the earlier snapshot.</p>`;
 }
