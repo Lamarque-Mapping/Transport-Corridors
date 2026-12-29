@@ -282,3 +282,6 @@ for(const [a,b,n,overlap] of [[16,17,145,27],[20,42,32,0]]){
 }
 console.log('Verified 517 assessments, documented works packages, updated alignments, freight reports and both corridor briefings.');
 
+
+// Apply current evidence to a fresh copy after validating the historical atlas.
+require('./check-funding.js');
